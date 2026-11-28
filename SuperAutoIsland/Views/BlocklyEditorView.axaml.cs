@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using ClassIsland.Core.Abstractions.Controls;
@@ -16,6 +18,12 @@ public partial class BlocklyEditorView : ViewBase
     private const string ExitConfirmedResult = "exit";
     private const string ExitCancelledResult = "cancel";
 
+    /// <summary>
+    ///     可选的 CDP 远程调试端口。
+    /// </summary>
+    private static readonly string? RemoteDebuggingPort =
+        Environment.GetEnvironmentVariable("SAI_WEBVIEW_REMOTE_DEBUG_PORT");
+
     private readonly Logger<BlocklyEditorView> _logger = new();
 
     private bool _isExitConfirmed;
@@ -24,6 +32,7 @@ public partial class BlocklyEditorView : ViewBase
     public BlocklyEditorView()
     {
         InitializeComponent();
+        EditorWebView.EnvironmentRequested += OnWebViewEnvironmentRequested;
         Closing += OnClosing;
     }
 
@@ -60,6 +69,22 @@ public partial class BlocklyEditorView : ViewBase
         query.Add("webview=true");
         builder.Query = string.Join('&', query);
         return builder.Uri;
+    }
+
+    /// <summary>
+    ///     放行 DevTools
+    /// </summary>
+    private static void OnWebViewEnvironmentRequested(object? sender, WebViewEnvironmentRequestedEventArgs e)
+    {
+        e.EnableDevTools = true;
+
+        if (string.IsNullOrWhiteSpace(RemoteDebuggingPort) ||
+            e is not WindowsWebView2EnvironmentRequestedEventArgs windowsArgs)
+        {
+            return;
+        }
+
+        windowsArgs.AdditionalBrowserArguments = $"--remote-debugging-port={RemoteDebuggingPort}";
     }
 
     private static string ResolveThemeMode()
