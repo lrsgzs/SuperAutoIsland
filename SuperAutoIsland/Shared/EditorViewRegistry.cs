@@ -36,7 +36,8 @@ public static class EditorViewRegistry
         var viewKey = (key, typeof(TView));
 
         // AssociatedViewHost 为空说明视图已经关闭（正常情况下关闭时已被移除，这里兜底）
-        if (OpenedViews.TryGetValue(viewKey, out var opened) && opened is TView existing && existing.AssociatedViewHost is not null)
+        if (OpenedViews.TryGetValue(viewKey, out var opened) && opened is TView existing &&
+            existing.AssociatedViewHost is not null)
         {
             // 已经打开：先把内容刷新到最新，再把窗口置前；仍在打开（Show 还没完成）时什么都不做，避免重复入栈
             activateView?.Invoke(existing);

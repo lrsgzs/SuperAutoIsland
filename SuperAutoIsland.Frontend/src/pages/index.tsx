@@ -91,7 +91,10 @@ function IndexPage() {
     React.useEffect(() => {
         return watchSystemTheme(() => {
             const workspace = handleRef.current?.workspace;
-            if (workspace) workspace.setTheme(createBlocklyTheme(document.documentElement.dataset.saiTheme === 'dark' ? 'dark' : 'light'));
+            if (workspace)
+                workspace.setTheme(
+                    createBlocklyTheme(document.documentElement.dataset.saiTheme === 'dark' ? 'dark' : 'light'),
+                );
         });
     }, []);
 

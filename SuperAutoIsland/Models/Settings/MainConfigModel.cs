@@ -181,7 +181,10 @@ public partial class MainConfigModel : ObservableObject
     /// <summary>
     ///     脚本改动了 <see cref="ScriptLocalStorage" /> 之后调用，触发主配置保存。
     /// </summary>
-    public void NotifyScriptLocalStorageChanged() => OnPropertyChanged(nameof(ScriptLocalStorage));
+    public void NotifyScriptLocalStorageChanged()
+    {
+        OnPropertyChanged(nameof(ScriptLocalStorage));
+    }
 
     /// <summary>
     ///     需要重启的类型修改时触发的事件。参数为发生变化的属性名。

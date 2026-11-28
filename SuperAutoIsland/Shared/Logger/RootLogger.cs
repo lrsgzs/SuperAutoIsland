@@ -214,18 +214,18 @@ public class RootLogger : ObservableObject
             }
         }
     }
-    
+
     private static LogLevel ToHostLogLevel(string level)
     {
         return level switch
         {
-            "TRACE" => LogLevel.Trace,
-            "DEBUG" => LogLevel.Debug,
-            "INFO" => LogLevel.Information,
-            "WARN" => LogLevel.Warning,
-            "ERROR" => LogLevel.Error,
+            "TRACE"               => LogLevel.Trace,
+            "DEBUG"               => LogLevel.Debug,
+            "INFO"                => LogLevel.Information,
+            "WARN"                => LogLevel.Warning,
+            "ERROR"               => LogLevel.Error,
             "FATAL" or "CRITICAL" => LogLevel.Critical,
-            _ => LogLevel.Information
+            _                     => LogLevel.Information
         };
     }
 }

@@ -28,7 +28,7 @@
                         <ci:Field Label="消息">
                             <TextBox Text="{Binding ActionSettings.Message}" />
                         </ci:Field>
-                        
+
                         <TextBlock TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                             格式化变量说明：<LineBreak />
@@ -54,9 +54,9 @@
                 <GroupBox Header="行为">
                     <StackPanel Orientation="Vertical" Spacing="4">
                         <CheckBox Content="置顶对话框？" IsChecked="{Binding ActionSettings.Topmost}" />
-                        
+
                         <CheckBox Content="启用倒计时？" IsChecked="{Binding ActionSettings.CountdownEnabled}" />
-                        
+
                         <ci:Field Label="倒计时模式">
                             <ComboBox SelectedIndex="{Binding ActionSettings.CountdownMode}">
                                 <ComboBoxItem Content="可交互前倒计时" />
@@ -88,18 +88,18 @@
                         </ci:Field>
                     </StackPanel>
                 </GroupBox>
-                
+
                 <GroupBox Header="延时">
                     <StackPanel Orientation="Vertical" Spacing="4">
                         <CheckBox Content="允许延时运行？" IsChecked="{Binding ActionSettings.CanDelay}" />
-                    
+
                         <ci:Field Label="延时时长" Suffix="s">
                             <fa:FANumberBox Minimum="0" Maximum="60"
                                             SmallChange="1" LargeChange="5"
                                             SpinButtonPlacementMode="Inline"
                                             Value="{Binding ActionSettings.DefaultDelayTime}" />
                         </ci:Field>
-                        
+
                         <ci:Field Label="「Delay」按钮文本">
                             <TextBox Text="{Binding ActionSettings.DelayText}" />
                         </ci:Field>
@@ -129,7 +129,7 @@
                 Click="ShowSettingsButton_OnClick">
             <ci:IconText Glyph="{ci:FI SettingsRegular}" Text="打开设置" />
         </Button>
-        
+
         <StackPanel Grid.Column="1"
                     Orientation="Vertical"
                     VerticalAlignment="Center"

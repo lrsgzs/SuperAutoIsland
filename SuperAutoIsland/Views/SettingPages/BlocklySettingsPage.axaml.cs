@@ -168,8 +168,8 @@ public partial class BlocklySettingsPage : SettingsPageBase
         var items = Settings.ScriptLocalStorage;
 
         StorageSummaryText.Text = items.Count == 0
-            ? "当前没有脚本存储的数据"
-            : $"当前 {items.Count} 项，约 {FormatSize(EstimateSize(items))}";
+                                      ? "当前没有脚本存储的数据"
+                                      : $"当前 {items.Count} 项，约 {FormatSize(EstimateSize(items))}";
         ClearStorageButton.IsEnabled = items.Count > 0;
     }
 

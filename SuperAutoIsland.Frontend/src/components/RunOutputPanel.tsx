@@ -56,9 +56,15 @@ export default function RunOutputPanel({ open, onClose, onClear, status, logs }:
     const panelRef = React.useRef<HTMLDivElement>(null);
     const logBoxRef = React.useRef<HTMLDivElement>(null);
     const dragOffsetRef = React.useRef<{ x: number; y: number } | null>(null);
-    const resizeRef = React.useRef<{ axis: ResizeAxis; startX: number; startY: number; width: number; height: number; left: number; top: number } | null>(
-        null,
-    );
+    const resizeRef = React.useRef<{
+        axis: ResizeAxis;
+        startX: number;
+        startY: number;
+        width: number;
+        height: number;
+        left: number;
+        top: number;
+    } | null>(null);
     const [position, setPosition] = React.useState<PanelPosition | null>(null);
     const [size, setSize] = React.useState<PanelSize>(fitSize);
 
@@ -184,7 +190,10 @@ export default function RunOutputPanel({ open, onClose, onClear, status, logs }:
 
         if (state.axis !== 'e') {
             const maxHeight = Math.max(PANEL_MIN_HEIGHT, window.innerHeight - state.top);
-            const height = Math.min(Math.max(PANEL_MIN_HEIGHT, state.height + (event.clientY - state.startY)), maxHeight);
+            const height = Math.min(
+                Math.max(PANEL_MIN_HEIGHT, state.height + (event.clientY - state.startY)),
+                maxHeight,
+            );
             setSize(previous => ({ ...previous, height }));
         }
 
@@ -237,7 +246,9 @@ export default function RunOutputPanel({ open, onClose, onClear, status, logs }:
                     logs.map((line, index) => (
                         <div
                             key={index}
-                            className={'sai-runoutput__line sai-runoutput__line--' + (LEVEL_MODIFIER[line.level] ?? 'info')}
+                            className={
+                                'sai-runoutput__line sai-runoutput__line--' + (LEVEL_MODIFIER[line.level] ?? 'info')
+                            }
                         >
                             [{line.level}] {line.text}
                         </div>

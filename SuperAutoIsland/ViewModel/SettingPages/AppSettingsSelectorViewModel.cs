@@ -238,7 +238,6 @@ public partial class AppSettingsSelectorViewModel : ObservableObject
                descriptor.ValueType.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
                row.PreviewValue.Contains(keyword, StringComparison.OrdinalIgnoreCase);
     }
-
 }
 
 /// <summary>
@@ -333,7 +332,7 @@ public class AppSettingRowViewModel : ObservableObject
             AppSettingGroup.Unsupported => $"{descriptor.ValueType.Name} 无法用单个积木表达",
             AppSettingGroup.GetOnly     => $"{descriptor.ValueType.Name} · 仅可获取",
             AppSettingGroup.Json        => $"{descriptor.ValueType.Name} · 以 JSON 文本读写",
-            _                                   => descriptor.ValueType.Name
+            _                           => descriptor.ValueType.Name
         };
     }
 }

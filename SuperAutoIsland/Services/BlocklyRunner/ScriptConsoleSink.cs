@@ -48,9 +48,9 @@ public sealed class ScriptConsoleSink(Action<string, string>? logSink = null) : 
         return level switch
         {
             ConsoleLogLevel.Debug => "DEBUG",
-            ConsoleLogLevel.Warn => "WARN",
+            ConsoleLogLevel.Warn  => "WARN",
             ConsoleLogLevel.Error => "ERROR",
-            _ => "INFO" // Log / Info
+            _                     => "INFO" // Log / Info
         };
     }
 }

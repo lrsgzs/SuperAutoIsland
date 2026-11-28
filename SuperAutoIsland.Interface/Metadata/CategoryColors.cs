@@ -34,9 +34,7 @@ public class CategoryColors
     /// </summary>
     public const string DefaultPrimary = "#00AAFF";
 
-    public CategoryColors()
-    {
-    }
+    public CategoryColors() { }
 
     /// <summary>
     ///     只指定主色，另两个颜色自动推导

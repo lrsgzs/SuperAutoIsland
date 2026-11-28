@@ -30,7 +30,8 @@ public class ListDirectoryBlock : DataBlockBase
     {
         it
             .AddField("Path", BasicFields.Text("文件夹路径", "logs"))
-            .AddField("Scope", BasicFields.Dropdown("内容", [("文件和文件夹", "all"), ("仅文件", "files"), ("仅文件夹", "directories")]))
+            .AddField("Scope",
+                      BasicFields.Dropdown("内容", [("文件和文件夹", "all"), ("仅文件", "files"), ("仅文件夹", "directories")]))
             .AddField("Recursive", BasicFields.CheckBox("包含子文件夹"));
     }
 

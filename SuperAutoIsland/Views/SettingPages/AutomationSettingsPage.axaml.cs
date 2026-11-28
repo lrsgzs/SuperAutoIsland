@@ -192,8 +192,8 @@ public partial class AutomationSettingsPage : SettingsPageBase
         try
         {
             EditorViewRegistry.OpenOrActivate(project.Id.ToString(),
-                () => new BlocklyEditorView(),
-                editorView => editorView.LoadEditor(uri, project.Name));
+                                              () => new BlocklyEditorView(),
+                                              editorView => editorView.LoadEditor(uri, project.Name));
             return true;
         }
         catch (Exception exception)
@@ -247,9 +247,9 @@ public partial class AutomationSettingsPage : SettingsPageBase
             {
                 // 同一个项目只保留一个编辑器窗口：已经打开则刷新并置前，否则新开一个只读窗口
                 EditorViewRegistry.OpenOrActivate(project.Id.ToString(),
-                    () => new JavaScriptEditorView(),
-                    loadCode,
-                    loadCode);
+                                                  () => new JavaScriptEditorView(),
+                                                  loadCode,
+                                                  loadCode);
                 return;
             }
             catch (Exception exception)
@@ -293,8 +293,8 @@ public partial class AutomationSettingsPage : SettingsPageBase
             {
                 // 同一个项目只保留一个编辑器窗口：已经打开则置前，否则新开一个窗口
                 EditorViewRegistry.OpenOrActivate(project.Id.ToString(),
-                    () => new JavaScriptEditorView(),
-                    editorView => editorView.LoadProject(project));
+                                                  () => new JavaScriptEditorView(),
+                                                  editorView => editorView.LoadProject(project));
                 return;
             }
             catch (Exception exception)

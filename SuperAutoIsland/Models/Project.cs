@@ -31,7 +31,7 @@ public partial class Project : ObservableRecipient
     /// </summary>
     [ObservableProperty]
     private string _name = "新项目";
-    
+
     /// <summary>
     ///     行动组（仅在 ProjectsType.CiActionSet 下可用）。
     /// </summary>

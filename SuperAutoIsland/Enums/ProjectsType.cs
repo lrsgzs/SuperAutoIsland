@@ -19,7 +19,7 @@ public enum ProjectsType
     ///     可复用的行动组
     /// </summary>
     CiActionSet,
-    
+
     /// <summary>
     ///     JavaScript 行动
     /// </summary>

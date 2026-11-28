@@ -27,8 +27,11 @@ namespace SuperAutoIsland.Services;
 /// <param name="runner">行动/规则/数据运行器</param>
 /// <param name="blocklyRunner">Blockly 运行器</param>
 /// <param name="logger">日志</param>
-public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
-                           BlocklyRunner.BlocklyRunner blocklyRunner, Logger logger)
+public class SaiConnection(
+    WebSocket websocket,
+    SaiBlockRunner runner,
+    BlocklyRunner.BlocklyRunner blocklyRunner,
+    Logger logger)
 {
     private static readonly JsonSerializerOptions ExtraBlocksOptions = new()
     {
@@ -94,12 +97,12 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
             try
             {
                 await blocklyRunner.RunJavaScript(code, runCts.Token,
-                                                 (level, logMessage) => Send(new
-                                                 {
-                                                     type = "log",
-                                                     level,
-                                                     message = logMessage
-                                                 }));
+                                                  (level, logMessage) => Send(new
+                                                  {
+                                                      type = "log",
+                                                      level,
+                                                      message = logMessage
+                                                  }));
                 Send(new
                 {
                     type = "runFinished",
@@ -190,7 +193,7 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                         {
                             messageId = msgIdElement.GetString();
                         }
-                        
+
                         switch (messageType)
                         {
                             case "getCategories":

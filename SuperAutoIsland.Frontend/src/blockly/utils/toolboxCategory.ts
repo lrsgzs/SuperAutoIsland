@@ -64,7 +64,7 @@ function withAlpha(colour: string, alpha: number): string | null {
     const hex = colour.trim().replace(/^#/, '');
     if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null;
 
-    const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
+    const full = hex.length === 3 ? hex.replace(/./g, c => c + c) : hex;
     const r = parseInt(full.slice(0, 2), 16);
     const g = parseInt(full.slice(2, 4), 16);
     const b = parseInt(full.slice(4, 6), 16);

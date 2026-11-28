@@ -31,7 +31,7 @@ public class FileExistsBlock : RuleBlockBase
         try
         {
             var settings = JsonSerializer.SerializeToElement(rule.Settings)
-                                       .Deserialize<FilePathSettings>() ?? new FilePathSettings();
+                                         .Deserialize<FilePathSettings>() ?? new FilePathSettings();
 
             // 规则 Handler 是同步的、且跑在 UI 线程上（见 SaiBlockRunner），这里只能同步 IO。
             // 本机路径够快；写死的 UNC / 断掉的映射盘可能卡住 UI，属已知限制。

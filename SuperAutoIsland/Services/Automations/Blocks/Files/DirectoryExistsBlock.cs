@@ -31,7 +31,7 @@ public class DirectoryExistsBlock : RuleBlockBase
         try
         {
             var settings = JsonSerializer.SerializeToElement(rule.Settings)
-                                       .Deserialize<FilePathSettings>() ?? new FilePathSettings();
+                                         .Deserialize<FilePathSettings>() ?? new FilePathSettings();
 
             // 同 FileExistsBlock：规则 Handler 同步且跑在 UI 线程上，UNC / 掉线的映射盘可能卡 UI。
             return FileBlockHelpers.DirectoryExists(settings.Path);

@@ -43,7 +43,7 @@ public class SaiProfileRegistry
         SaiServer.RegisterDynamicDropdown("sai.profile.dd.classPlanGroups", () =>
                                               Task.FromResult(ProfileService.Profile.ClassPlanGroups
                                                                             .Select(x => (x.Value.Name,
-                                                                                            x.Key.ToString()))
+                                                                                                x.Key.ToString()))
                                                                             .ToList()));
 
         SaiServer.RegisterDynamicDropdown("sai.profile.dd.scheduleItems", () =>

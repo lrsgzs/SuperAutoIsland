@@ -58,7 +58,7 @@ public class Plugin : PluginBase
         _logger.Info("初期化中...");
 
         _logger.Info("加载配置...");
-        
+
         GlobalConstants.PluginFolder = Info.PluginFolderPath;
         GlobalConstants.PluginConfigFolder = PluginConfigFolder;
         GlobalConstants.Configs.MainConfig = new MainConfigHandler();
@@ -66,16 +66,16 @@ public class Plugin : PluginBase
         ProjectsConfigManager.Initialization();
 
         _logger.Info("注册服务...");
-        
+
         services.AddSingleton<ISaiServer, SaiServerBridger>();
         services.AddSingleton<DynamicTextProvider>();
-        
+
         services.AddSingleton<SaiBlockRunner>();
         services.AddSingleton<BlocklyRunner>();
         services.AddSingleton<CiRunner>();
 
         _logger.Info("注册元素...");
-        
+
         // 组件
         services.AddComponent<DynamicTextComponent, DynamicTextComponentSettingsControl>();
 
@@ -131,19 +131,19 @@ public class Plugin : PluginBase
 
         // 规则处理器
         services.AddSingleton<RuleHandlerService>();
-        
+
         _logger.Info("注册视图...");
-        
+
         services.AddTransient<SaiLogsViewModel>();
         services.AddTransient<AutomationViewModel>();
-        
+
         services.AddSingleton<SaiLogsView>();
-        
+
         services.AddSettingsPageGroup("sai.settings", FluentIcons.VehicleCarRegular, "SuperAutoIsland");
         services.AddSettingsPage<MainSettingsPage>();
         services.AddSettingsPage<BlocklySettingsPage>();
         services.AddSettingsPage<AutomationSettingsPage>();
-        
+
         _logger.CancelPending = false;
 
         // 应用启动完毕

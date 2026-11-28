@@ -61,9 +61,9 @@
                 <GroupBox Header="行为">
                     <StackPanel Orientation="Vertical" Spacing="4">
                         <CheckBox Content="置顶对话框？" IsChecked="{Binding Settings.Topmost}" />
-                        
+
                         <CheckBox Content="启用倒计时？" IsChecked="{Binding Settings.CountdownEnabled}" />
-                        
+
                         <ci:Field Label="倒计时模式">
                             <ComboBox SelectedIndex="{Binding Settings.CountdownMode}">
                                 <ComboBoxItem Content="可交互前倒计时" />

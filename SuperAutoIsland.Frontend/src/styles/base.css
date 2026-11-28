@@ -1197,7 +1197,7 @@ input {
 }
 
 .sai-cmd::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 3px;
     border-radius: 3px;
@@ -1248,7 +1248,7 @@ input {
 .sai-cmd__icon {
     position: relative;
     z-index: 1;
-    font-family: "Fluent System Icons";
+    font-family: 'Fluent System Icons';
     font-size: 16px;
     line-height: 16px;
     width: 16px;
@@ -1417,7 +1417,10 @@ input {
 }
 
 /* 非选中按下时色条变短（设计稿 3×16 -> 3×10） */
-.sai-blockly .blocklyToolboxCategoryContainer:active .blocklyToolboxCategory:not(.blocklyToolboxSelected) .sai-toolbox-category-colour {
+.sai-blockly
+    .blocklyToolboxCategoryContainer:active
+    .blocklyToolboxCategory:not(.blocklyToolboxSelected)
+    .sai-toolbox-category-colour {
     height: 10px;
 }
 
@@ -1435,7 +1438,7 @@ input {
     width: 16px;
     height: 16px;
     margin-right: 0;
-    font-family: "Fluent System Icons";
+    font-family: 'Fluent System Icons';
     font-size: 16px;
     line-height: 16px;
     text-align: center;
@@ -1498,7 +1501,9 @@ input {
     pointer-events: none;
     /* 几何（left/top/width/height）由 trackFlyouts 按当前打开的 flyout 直接写死 */
     border-radius: 0;
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18), 1px 0 0 rgba(0, 0, 0, 0.04);
+    box-shadow:
+        8px 0 24px rgba(0, 0, 0, 0.18),
+        1px 0 0 rgba(0, 0, 0, 0.04);
 }
 
 .sai-blockly__flyout-shadow.is-visible {
@@ -1508,15 +1513,21 @@ input {
 /* 背包 flyout 贴在右边，阴影要往左翻 */
 .sai-blockly__flyout-shadow.is-right {
     border-radius: 0;
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18), -1px 0 0 rgba(0, 0, 0, 0.04);
+    box-shadow:
+        -8px 0 24px rgba(0, 0, 0, 0.18),
+        -1px 0 0 rgba(0, 0, 0, 0.04);
 }
 
-[data-sai-theme="dark"] .sai-blockly__flyout-shadow {
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.46), 1px 0 0 rgba(0, 0, 0, 0.2);
+[data-sai-theme='dark'] .sai-blockly__flyout-shadow {
+    box-shadow:
+        8px 0 24px rgba(0, 0, 0, 0.46),
+        1px 0 0 rgba(0, 0, 0, 0.2);
 }
 
-[data-sai-theme="dark"] .sai-blockly__flyout-shadow.is-right {
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.46), -1px 0 0 rgba(0, 0, 0, 0.2);
+[data-sai-theme='dark'] .sai-blockly__flyout-shadow.is-right {
+    box-shadow:
+        -8px 0 24px rgba(0, 0, 0, 0.46),
+        -1px 0 0 rgba(0, 0, 0, 0.2);
 }
 
 /* 工作区背景交给卡片，这里不要 Blockly 的 1px 描边 */
@@ -1585,7 +1596,7 @@ input {
     background: var(--sai-control-fill-solid);
     box-shadow: var(--sai-control-shadow);
     color: var(--sai-text-primary);
-    font-family: "Fluent System Icons";
+    font-family: 'Fluent System Icons';
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
@@ -1605,7 +1616,6 @@ input {
     outline: 2px solid var(--sai-focus-stroke);
     outline-offset: 2px;
 }
-
 
 /* ------------------------------------------------------ 运行输出面板 ---- */
 
@@ -1697,7 +1707,7 @@ input {
     flex: 0 0 16px;
     width: 16px;
     height: 16px;
-    font-family: "Fluent System Icons";
+    font-family: 'Fluent System Icons';
     font-size: 16px;
     line-height: 16px;
     text-align: center;
@@ -1714,7 +1724,7 @@ input {
     border-radius: 0;
     background: transparent;
     color: var(--sai-text-primary);
-    font-family: "Fluent System Icons";
+    font-family: 'Fluent System Icons';
     font-size: 16px;
     line-height: 16px;
     cursor: pointer;
@@ -1746,7 +1756,7 @@ input {
     padding: 8px;
     border-top: 1px solid var(--sai-card-stroke);
     background: var(--sai-layer-fill);
-    font-family: "Cascadia Mono", "Consolas", ui-monospace, "Courier New", monospace;
+    font-family: 'Cascadia Mono', 'Consolas', ui-monospace, 'Courier New', monospace;
     font-size: 12px;
     line-height: 18px;
 }
@@ -1984,4 +1994,3 @@ input {
     margin: 2px 4px;
     background-color: var(--sai-divider);
 }
-

@@ -140,7 +140,7 @@
                                         <Setter Property="Background"
                                                 Value="{DynamicResource CustomizedAccentBarBackground1Brush}" />
                                     </Style>
-                                    
+
                                     <Style Selector="StackPanel > Expander">
                                         <Setter Property="IsExpanded" Value="True" />
                                         <Setter Property="Margin" Value="2 2 2 10" />
@@ -151,25 +151,26 @@
                                     <Expander.Header>
                                         <ci:IconText Glyph="&#xE9E4;" Text="项目信息" />
                                     </Expander.Header>
-                                    
+
                                     <StackPanel>
                                         <StackPanel Spacing="4">
                                             <TextBlock Margin="2 0 0 0">
                                                 <Run Text="项目类型:" />
-                                                <Run Text="{Binding Type, Converter={x:Static local:AutomationSettingsPage.ProjectsTypeNameConverter}, Mode=OneWay}" />
+                                                <Run
+                                                    Text="{Binding Type, Converter={x:Static local:AutomationSettingsPage.ProjectsTypeNameConverter}, Mode=OneWay}" />
                                             </TextBlock>
-                                            
+
                                             <ci:Field Label="项目名称">
                                                 <TextBox Text="{Binding Name}" />
                                             </ci:Field>
-                                            
+
                                             <ci:Field Label="JS 文件 ID"
                                                       IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:ProjectsType.JavaScriptAction}}">
                                                 <TextBox Text="{Binding JsId}" />
                                             </ci:Field>
-                                            
+
                                             <Separator Margin="0 4" />
-                                            
+
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <Button Click="RunProjectButton_Click">
                                                     <Button.IsVisible>
@@ -219,7 +220,7 @@
                                     <Expander.Header>
                                         <ci:IconText Glyph="&#xE01F;" Text="Blockly" />
                                     </Expander.Header>
-                                    
+
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button Click="OpenProjectEditorButton_Click">
                                             <ci:IconText Glyph="&#xEC2E;" Text="打开编辑器" />
@@ -253,7 +254,7 @@
                                     <Expander.Header>
                                         <ci:IconText Glyph="&#xE01F;" Text="JavaScript" />
                                     </Expander.Header>
-                                    
+
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button Click="OpenJavaScriptEditorButton_OnClick">
                                             <ci:IconText Glyph="{ci:FI CodeRegular}" Text="打开编辑器" />

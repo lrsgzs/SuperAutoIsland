@@ -13,7 +13,7 @@ public static class ProjectsConfigManager
     private static readonly Logger Logger = new(typeof(ProjectsConfigManager).ToString());
     private static string _blocklyPath = string.Empty;
     private static string _scriptPath = string.Empty;
-    
+
     /// <summary>
     ///     初始化项目配置管理器，设置配置路径并创建项目文件夹（如果不存在）。
     /// </summary>
@@ -25,7 +25,7 @@ public static class ProjectsConfigManager
             Directory.CreateDirectory(_blocklyPath);
             Logger.Info("已创建项目文件夹");
         }
-        
+
         _scriptPath = Path.Combine(GlobalConstants.PluginConfigFolder!, "Scripts");
         if (!Directory.Exists(_scriptPath))
         {
@@ -194,7 +194,7 @@ public static class ProjectsConfigManager
 
         throw new NotSupportedException();
     }
-    
+
     /// <summary>
     ///     获取 JavaScript 类型项目的路径。
     /// </summary>
@@ -213,7 +213,7 @@ public static class ProjectsConfigManager
             {
                 WriteFile(path, GlobalConstants.JavaScriptEmptyFile);
             }
-            
+
             return path;
         }
 
@@ -258,7 +258,7 @@ public static class ProjectsConfigManager
     private static string? LoadFile(string path)
     {
         Logger.Debug($"正在读取文件 {path}");
-        
+
         try
         {
             return File.ReadAllText(path);

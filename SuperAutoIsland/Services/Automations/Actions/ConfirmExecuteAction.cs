@@ -70,10 +70,8 @@ public class ConfirmExecuteAction : ActionBase<ConfirmExecuteActionSettings>
             Header = settings.Header.Replace("{name}", actionSetName),
             Content = settings.Message.Replace("{name}", actionSetName),
             Buttons = settings.CanDelay
-                          ?
-                          settings.PreferYes ? [delayButton, noButton, yesButton] : [delayButton, yesButton, noButton]
-                          :
-                          settings.PreferYes
+                          ? settings.PreferYes ? [delayButton, noButton, yesButton] : [delayButton, yesButton, noButton]
+                          : settings.PreferYes
                               ? [noButton, yesButton]
                               : [yesButton, noButton],
             XamlRoot = AppBase.Current.GetRootWindow()

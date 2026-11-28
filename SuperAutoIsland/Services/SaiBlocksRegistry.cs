@@ -75,7 +75,7 @@ public class SaiBlocksRegistry
                 blocks[id] = block;
             }
         }
-        
+
         var categories = new OrderedDictionary<string, CategoryContent>();
         foreach (var name in BlocklyCategorySelection.ResolveDisplayOrder(registered))
         {

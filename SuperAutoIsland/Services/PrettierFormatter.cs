@@ -13,9 +13,11 @@ public sealed class PrettierFormatter(string assetFolder)
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
     private readonly Lazy<Bundles> _bundles = new(() => new Bundles(
-        File.ReadAllText(Path.Combine(assetFolder, "prettier-standalone.js")),
-        File.ReadAllText(Path.Combine(assetFolder, "prettier-estree.js")),
-        File.ReadAllText(Path.Combine(assetFolder, "prettier-babel.js"))));
+                                                      File.ReadAllText(
+                                                          Path.Combine(assetFolder, "prettier-standalone.js")),
+                                                      File.ReadAllText(Path.Combine(assetFolder, "prettier-estree.js")),
+                                                      File.ReadAllText(
+                                                          Path.Combine(assetFolder, "prettier-babel.js"))));
 
     /// <summary>
     ///     格式化一段 JavaScript。
@@ -59,16 +61,16 @@ public sealed class PrettierFormatter(string assetFolder)
 
         // 选项与前端 src/blockly/index.ts 里 generateCode 的那份保持一致
         engine.Execute("""
-            var __format = async function (source) {
-                return await __prettier.format(source, {
-                    semi: true,
-                    singleQuote: true,
-                    trailingComma: 'all',
-                    parser: 'babel',
-                    plugins: [__prettierEstree, __prettierBabel],
-                });
-            };
-            """);
+                       var __format = async function (source) {
+                           return await __prettier.format(source, {
+                               semi: true,
+                               singleQuote: true,
+                               trailingComma: 'all',
+                               parser: 'babel',
+                               plugins: [__prettierEstree, __prettierBabel],
+                           });
+                       };
+                       """);
 
         engine.SetValue("__source", source);
         try

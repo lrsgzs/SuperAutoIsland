@@ -62,9 +62,19 @@ export default function AppBar({
             <div className="sai-appbar__commands">
                 <CommandButton icon={Glyphs.save} label="保存" onClick={onSave} />
                 <span className="sai-appbar__sep" role="separator" aria-orientation="vertical" />
-                <CommandButton icon={Glyphs.play} label={running ? '运行中' : '运行'} disabled={running} onClick={onRun} />
+                <CommandButton
+                    icon={Glyphs.play}
+                    label={running ? '运行中' : '运行'}
+                    disabled={running}
+                    onClick={onRun}
+                />
                 <CommandButton icon={Glyphs.stop} label="停止" disabled={!running} onClick={onStop} />
-                <CommandButton icon={Glyphs.panelBottom} label="运行输出" pressed={outputOpen} onClick={onToggleOutput} />
+                <CommandButton
+                    icon={Glyphs.panelBottom}
+                    label="运行输出"
+                    pressed={outputOpen}
+                    onClick={onToggleOutput}
+                />
                 <span className="sai-appbar__sep" role="separator" aria-orientation="vertical" />
                 <CommandButton
                     icon={Glyphs.backpack}

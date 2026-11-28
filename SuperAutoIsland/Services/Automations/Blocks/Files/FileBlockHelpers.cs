@@ -172,7 +172,7 @@ public static class FileBlockHelpers
             AttributesToSkip = FileAttributes.System | FileAttributes.ReparsePoint
         };
 
-        IEnumerable<string> entries = scope switch
+        var entries = scope switch
         {
             DirectoryListScope.Files       => directory.EnumerateFiles("*", options).Select(x => x.FullName),
             DirectoryListScope.Directories => directory.EnumerateDirectories("*", options).Select(x => x.FullName),

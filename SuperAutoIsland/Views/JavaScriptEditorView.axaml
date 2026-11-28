@@ -21,7 +21,7 @@
                                      MaxWidth="420"
                                      TextTrimming="CharacterEllipsis"
                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                
+
                 <TextBlock x:Name="DirtyIndicator"
                            Margin="6 0 0 0"
                            VerticalAlignment="Center"
@@ -29,7 +29,7 @@
                            Foreground="{DynamicResource SystemFillColorCautionBrush}"
                            IsVisible="False" />
             </StackPanel>
-            
+
             <fa:FACommandBar Grid.Column="1" DefaultLabelPosition="Right">
                 <fa:FACommandBar.PrimaryCommands>
                     <fa:FACommandBarElementContainer>
@@ -43,7 +43,7 @@
                                            Label="格式化"
                                            IconSource="{ci:FluentIconSource {ci:FI TextGrammarWandRegular}}"
                                            Click="FormatButton_OnClick" />
-                    
+
                     <fa:FACommandBarButton x:Name="SaveButton"
                                            Label="保存"
                                            IconSource="{ci:FluentIconSource {ci:FI ArrowDownloadRegular}}"
@@ -85,8 +85,7 @@
                                            Glyph="{ci:FI BroomRegular}"
                                            Height="32" Padding="4"
                                            Click="ClearLogButton_OnClick"
-                                           Theme="{StaticResource TransparentButton}">
-                    </ci:AnimatedIconButton>
+                                           Theme="{StaticResource TransparentButton}" />
                 </Grid>
             </Expander.Header>
 

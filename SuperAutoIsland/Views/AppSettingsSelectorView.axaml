@@ -22,12 +22,13 @@
         </Style>
     </ci:ViewBase.Styles>
 
-    <Grid DataContext="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=views:AppSettingsSelectorView}}"
-          MaxWidth="{StaticResource SettingsContainerWidth}"
-          RowDefinitions="Auto Auto Auto * Auto"
-          RowSpacing="8"
-          Margin="24 12 24 16"
-          Classes="animated-intro">
+    <Grid
+        DataContext="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=views:AppSettingsSelectorView}}"
+        MaxWidth="{StaticResource SettingsContainerWidth}"
+        RowDefinitions="Auto Auto Auto * Auto"
+        RowSpacing="8"
+        Margin="24 12 24 16"
+        Classes="animated-intro">
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
                    Classes="l-instructive"

@@ -58,6 +58,7 @@ public class Logger(string name, bool showTime = true, Theme? theme = null)
                 {
                     Root.EnqueuePendingHostLog(Name, level, text);
                 }
+
                 continue;
             }
 
