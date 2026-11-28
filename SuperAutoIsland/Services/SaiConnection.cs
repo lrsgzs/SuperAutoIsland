@@ -165,7 +165,7 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
                     await websocket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
-                    logger.Info("WebSocket连接关闭");
+                    logger.Info("WebSocket 连接关闭");
                 }
                 else
                 {
@@ -175,7 +175,7 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                         message = await reader.ReadToEndAsync();
                     }
 
-                    logger.Info($"收到消息: {message}");
+                    logger.Info($"收到 WS 消息: {message}");
                     object jsonReturnData;
                     string? messageId = null;
 
@@ -190,17 +190,15 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                         {
                             messageId = msgIdElement.GetString();
                         }
-
-                        logger.Debug($"Type: {messageType}");
+                        
                         switch (messageType)
                         {
                             case "getCategories":
-                                var categories =
-                                    JsonSerializer.Serialize(SaiBlocksRegistry.Categories.Values, ExtraBlocksOptions);
                                 jsonReturnData = new
                                 {
                                     type = "result",
-                                    blocksString = categories // 直接返回 json 避免问题。前端有 JSON.parse
+                                    categories = JsonSerializer.SerializeToNode(
+                                        SaiBlocksRegistry.Categories.Values, ExtraBlocksOptions)
                                 };
                                 break;
                             // 运行行动
@@ -370,7 +368,7 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                         };
                     }
 
-                    var returnNode = JsonSerializer.SerializeToNode(jsonReturnData);
+                    var returnNode = jsonReturnData as JsonNode ?? JsonSerializer.SerializeToNode(jsonReturnData);
                     if (returnNode is JsonObject returnObject && !string.IsNullOrEmpty(messageId))
                     {
                         returnObject["msgId"] = messageId;

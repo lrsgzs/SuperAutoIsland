@@ -123,7 +123,7 @@ public class SaiServer
                 context.Response.ContentType = GetMimeType(Path.GetExtension(fullPath));
                 context.Response.ContentLength64 = content.Length;
                 await context.Response.OutputStream.WriteAsync(content, 0, content.Length);
-                _logger.BaseLog("TRACE", $"已发送文件: {path}");
+                _logger.BaseLog("TRACE", $"服务器回传文件: {path}");
             }
             else
             {

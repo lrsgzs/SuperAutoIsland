@@ -39,8 +39,8 @@ await new Promise(resolve => {
     setTimeout(resolve, 500);
 });
 
-const data = await wsWaitMessage<{ blocksString: string }>(ws, { type: 'getCategories' });
-window.extraBlocks = JSON.parse(data.blocksString) as CategoryContent[];
+const data = await wsWaitMessage<{ categories: CategoryContent[] }>(ws, { type: 'getCategories' });
+window.extraBlocks = data.categories;
 window.saiWS = ws;
 window.saiWaitMessage = wsWaitMessage;
 

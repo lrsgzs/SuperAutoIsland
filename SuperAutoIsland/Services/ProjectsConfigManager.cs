@@ -89,7 +89,7 @@ public static class ProjectsConfigManager
     /// <returns>找到或新创建的项目实例。</returns>
     public static Project GetOrCreateProject(ProjectsType projectsType, Guid guid, string? name)
     {
-        Logger.Debug($"获取项目 {guid} fallback {name} 中");
+        Logger.Debug($"获取项目 {guid} fallback {name ?? "NULL"} 中");
         foreach (var project in GlobalConstants.Configs.ProjectConfig!.Data.Projects)
         {
             if (project.Id == guid)
