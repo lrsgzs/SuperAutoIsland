@@ -4,8 +4,16 @@ import { createColorPickerPanel, type ColorPickerMode } from './ColorPickerPanel
 /** 下拉框（Blockly DropDownDiv）上添加的类名，用于套用 Fluent 的浮出层样式。 */
 const DROPDOWN_CLASS = 'sai-color-dropdown';
 
-const PANEL_BACKGROUND = '#f9f9f9';
-const PANEL_BORDER = 'rgba(0, 0, 0, 0.14)';
+/**
+ * 从当前主题令牌里取浮出层底色/描边。
+ *
+ * Blockly 的 `DropDownDiv.setColour` 会把颜色写成**内联** style，
+ * 所以不能用 CSS 变量，必须在这里读一次实际色值（切换主题后会重新打开，自然会重读）。
+ */
+function readToken(name: string, fallback: string): string {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+}
 
 export interface OpenColorPickerOptions {
     /** 选择器模式，默认为 `full`。 */
@@ -49,7 +57,10 @@ export function openColorPicker(field: Blockly.Field<string>, options: OpenColor
         outer.classList.add(DROPDOWN_CLASS);
         outer.querySelector<HTMLElement>('.blocklyDropDownArrow')?.style.setProperty('display', 'none');
     }
-    Blockly.DropDownDiv.setColour(PANEL_BACKGROUND, PANEL_BORDER);
+    Blockly.DropDownDiv.setColour(
+        readToken('--sai-popup-fill', '#f9f9f9'),
+        readToken('--sai-flyout-stroke', 'rgba(0, 0, 0, 0.14)'),
+    );
 
     Blockly.DropDownDiv.showPositionedByField(field, () => {
         panel.dispose();

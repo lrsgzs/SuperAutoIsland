@@ -293,7 +293,8 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                                 {
                                     type = "result",
                                     workspace,
-                                    guid = project2.Id
+                                    guid = project2.Id,
+                                    name = project2.Name
                                 };
                                 break;
                             // 用后端 Jint 跑一段前端送来的代码（编辑器「后端运行」，不落盘）

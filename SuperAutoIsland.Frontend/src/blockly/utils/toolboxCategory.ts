@@ -59,10 +59,30 @@ export function setCategoryIcon(name: string, icon?: readonly [string, string] |
     categoryIcons.set(name, { glyph: icon[1], label: icon[0] });
 }
 
+/** 把 `#rgb` / `#rrggbb` 转成带透明度的 rgba；其他写法返回 null，交给调用方兜底。 */
+function withAlpha(colour: string, alpha: number): string | null {
+    const hex = colour.trim().replace(/^#/, '');
+    if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null;
+
+    const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 /**
- * 渲染分类元数据图标的工具箱分类
+ * 渲染分类元数据图标的工具箱分类。
+ *
+ * 和原生分类的差别只有两处，其余（点击、选中、可访问性）全部沿用 Blockly：
+ * - 图标换成分类元数据里的 Fluent 字形（16px，尺寸和原来一致）；
+ * - 左侧色条从「整行 8px 左边框」换成行内 3×16 的圆角色条（设计稿的样子）。
  */
 export class SaiToolboxCategory extends Blockly.ToolboxCategory {
+    /** 行内左侧色条（createDom_ 里插到图标前面） */
+    private colourBar_: HTMLSpanElement | null = null;
+
     protected override createIconDom_(): Element {
         const icon = document.createElement('span');
         icon.className = 'sai-toolbox-category-icon';
@@ -77,6 +97,61 @@ export class SaiToolboxCategory extends Blockly.ToolboxCategory {
         }
 
         return icon;
+    }
+
+    protected override createDom_(): HTMLDivElement {
+        const dom = super.createDom_();
+
+        const bar = document.createElement('span');
+        bar.className = 'sai-toolbox-category-colour';
+        bar.setAttribute('aria-hidden', 'true');
+        this.colourBar_ = bar;
+        this.rowContents_?.insertBefore(bar, this.rowContents_.firstChild);
+        this.applyColourBar_();
+
+        return dom;
+    }
+
+    /** 顶层分类不需要按层级缩进，左边距交给 CSS（设计稿是 5px 外边距 + 8px 内边距） */
+    protected override createRowContainer_(): HTMLDivElement {
+        const row = super.createRowContainer_();
+        if (this.getLevel() === 0) {
+            row.style.paddingLeft = '';
+            row.style.paddingRight = '';
+        }
+
+        return row;
+    }
+
+    /** 默认实现会给整行加 8px 左边框，这里改成给行内色条上色 */
+    protected override addColourBorder_(colour: string): void {
+        this.colour_ = colour;
+        this.applyColourBar_();
+    }
+
+    /**
+     * 把分类色同时写到色条和行级 CSS 变量上。
+     *
+     * 选中态的背景是按设计稿用「分类色 + 透明度」画出来的（Rest 0.9 / Hover 0.8），
+     * 而设计稿里的选中蓝只是占位色，所以这里把每个分类自己的色值算成 rgba 交给 CSS。
+     */
+    private applyColourBar_(): void {
+        const bar = this.colourBar_;
+        if (!bar) return;
+
+        if (!this.colour_) {
+            bar.style.visibility = 'hidden';
+            return;
+        }
+
+        bar.style.backgroundColor = this.colour_;
+        bar.style.visibility = '';
+
+        const row = this.rowDiv_;
+        if (row) {
+            row.style.setProperty('--sai-cat-90', withAlpha(this.colour_, 0.9) ?? this.colour_);
+            row.style.setProperty('--sai-cat-80', withAlpha(this.colour_, 0.8) ?? this.colour_);
+        }
     }
 }
 

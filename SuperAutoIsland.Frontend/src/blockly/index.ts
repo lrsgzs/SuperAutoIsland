@@ -6,16 +6,18 @@ import blocklyLangZhHans from './langs/zh-hans';
 
 import { textMultiline } from '@blockly/field-multilineinput';
 import { shadowBlockConversionChangeListener } from '@blockly/shadow-block-converter';
-import Theme from '@blockly/theme-modern';
+import { createBlocklyTheme } from '../theme/blocklyTheme';
+import { resolveThemeMode } from '../theme/tokens';
+import { SAI_VERTICAL_FLYOUT } from './shell/flyout';
 import '@blockly/field-date';
 import { installBackpack } from './utils/backpackStorage';
+import type { Backpack } from '@blockly/workspace-backpack';
 import './fields/FieldTime';
 import { FieldColor } from './fields/FieldColor';
 import { FieldIcon } from './fields/FieldIcon';
 import { FieldIconPicker } from './fields/FieldIconPicker';
 import { postSetupCategory, preSetupCategory } from './utils/quickSetup';
 import { CategoryGlyph } from './utils/toolboxCategory';
-import { categoryBlockStyles } from './utils/categoryColors';
 import { addLabel } from './utils/blockGenerator';
 import { onServerPush, wsWaitMessage } from './utils/wsUtils';
 import { v4 as uuid } from 'uuid';
@@ -209,14 +211,6 @@ textMultiline.installBlock({
 Blockly.setLocale(blocklyLangZhHans);
 Blockly.ContextMenuItems.registerCommentOptions();
 
-// 积木样式由各个分类的配色决定（preSetupCategory 里注册，见 utils/categoryColors.ts），
-// 分类行的颜色直接用主色，所以这里不再需要 categoryStyles
-const defaultTheme = Blockly.Theme.defineTheme('default', {
-    base: Theme,
-    name: 'default',
-    blockStyles: categoryBlockStyles,
-});
-
 let projectUuid = new URLSearchParams(location.search).get('id') || '';
 if (projectUuid === '') {
     location.href = `/?id=${uuid()}`;
@@ -282,16 +276,48 @@ export const saveCode = async (workspace: Blockly.Workspace = window.workspace) 
 };
 window.saveCode = saveCode;
 
+/** 项目信息（来自后端 load 回包） */
+export interface EditorProject {
+    /** 项目 id（就是 URL 里的 id） */
+    id: string;
+    /** 后端回传的项目名，拿不到时为空串 */
+    name: string;
+}
+
+/** Blockly 注入后的句柄，外壳 UI 通过它驱动编辑器 */
+export interface EditorHandle {
+    workspace: Blockly.WorkspaceSvg;
+    backpack: Backpack;
+    project: EditorProject;
+    /** 自上次保存/载入之后工作区是否有改动（滚动、缩放、选中这类 UI 事件不算） */
+    isDirty(): boolean;
+    /** 保存成功后调用，清掉改动标记 */
+    markClean(): void;
+}
+
 /**
  * 注入 blockly
+ *
+ * 只有外壳相关的东西在这里配置：透明背景（由 React 卡片负责）、自定义垂直
+ * flyout（内边距/间距按设计稿）、关掉自带缩放控件（改用右下角的 React 按钮）。
+ * 积木本身仍然由 Blockly 原生渲染。
+ *
  * @param dom 要注入的 dom 元素
  */
-export const injectBlockly = async (dom: HTMLElement) => {
+export const injectBlockly = async (dom: HTMLElement): Promise<EditorHandle> => {
     const workspace = Blockly.inject(dom, {
         toolbox,
-        zoom: { controls: true },
+        // 缩放按钮由 React 外壳提供（设计稿是右下角三个 40px 圆形按钮）
+        zoom: { controls: false },
+        // 设计稿右下角只有缩放按钮，没有垃圾桶（删除走右键菜单 / 拖回积木栏）
+        trashcan: false,
+        // 设计稿里没有滚动条，但 Blockly 在 scrollbars=false 时会把 wheel/drag 一起关掉，
+        // 所以这里保留 scrollbars（滚动条本体由 CSS 隐藏），平移靠拖拽/滚轮
+        move: { scrollbars: true, drag: true, wheel: true },
         media: './media/',
-        theme: defaultTheme,
+        theme: createBlocklyTheme(resolveThemeMode()),
+        // 换成只改间距的垂直 flyout（16px 内边距、积木间距 16/8）
+        plugins: { flyoutsVerticalToolbox: SAI_VERTICAL_FLYOUT },
     }) as Blockly.WorkspaceSvg;
 
     // 背包内容存在 localStorage 里，不写进项目存档
@@ -302,24 +328,43 @@ export const injectBlockly = async (dom: HTMLElement) => {
     Reflect.set(window, 'javascriptGenerator', javascriptGenerator);
     Reflect.set(window, 'Blockly', Blockly);
 
-    if (workspace) {
-        let data: { type: string; workspace: string; guid: string };
-        try {
-            data = await wsWaitMessage<{ workspace: string; guid: string }>(ws, { type: 'load', guid: projectUuid });
-            if (data.guid !== projectUuid) {
-                location.href = `/?id=${data.guid}`;
-            }
+    let project: EditorProject = { id: projectUuid, name: '' };
+    try {
+        const data = await wsWaitMessage<{ workspace: string; guid: string; name?: string }>(ws, {
+            type: 'load',
+            guid: projectUuid,
+        });
 
-            Blockly.Events.disable();
-            Blockly.serialization.workspaces.load(JSON.parse(data.workspace), workspace, undefined);
-            Blockly.Events.enable();
-        } catch (error) {
-            console.error('Load Failed!', error);
+        project = { id: data.guid, name: data.name ?? '' };
+        if (data.guid !== projectUuid) {
+            location.href = '/?id=' + data.guid;
         }
 
-        return workspace;
+        Blockly.Events.disable();
+        Blockly.serialization.workspaces.load(JSON.parse(data.workspace), workspace, undefined);
+        Blockly.Events.enable();
+    } catch (error) {
+        console.error('Load Failed!', error);
     }
-    return null;
+
+    // 存档载入完成之后才开始记改动，载入本身的事件不会被算进去。
+    // UI 事件（滚动、缩放、选中、气泡等）不算改动，其余一律算。
+    let dirty = false;
+    workspace.addChangeListener(event => {
+        if (dirty) return;
+        if ((event as { isUiEvent?: boolean }).isUiEvent) return;
+        dirty = true;
+    });
+
+    return {
+        workspace,
+        backpack,
+        project,
+        isDirty: () => dirty,
+        markClean: () => {
+            dirty = false;
+        },
+    };
 };
 
 // @ts-ignore

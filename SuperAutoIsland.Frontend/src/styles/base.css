@@ -35,24 +35,18 @@ body,
 }
 
 .sai-icon-picker {
-    /* 取自 FluentAvalonia / ClassIsland 的浅色主题资源 */
+    /* 只在这里放几何常量；配色一律引用 :root 上的主题令牌，随 ?dark= 一起切换 */
     --sai-radius: 4px;
     --sai-radius-lg: 8px;
-    --sai-accent: #0078d4;
-    --sai-accent-hover: #006cbe;
-    --sai-accent-pressed: #005fb8;
-    --sai-text-primary: rgba(0, 0, 0, 0.89);
-    --sai-text-secondary: rgba(0, 0, 0, 0.62);
-    --sai-text-tertiary: rgba(0, 0, 0, 0.45);
-    --sai-control-fill-default: rgba(255, 255, 255, 0.7);
-    --sai-control-fill-secondary: rgba(249, 249, 249, 0.5);
-    --sai-control-fill-input-active: #ffffff;
-    --sai-control-alt-fill-secondary: rgba(0, 0, 0, 0.024);
-    --sai-control-stroke-default: rgba(0, 0, 0, 0.059);
-    --sai-control-stroke-secondary: rgba(0, 0, 0, 0.161);
-    --sai-control-strong-stroke: rgba(0, 0, 0, 0.447);
-    --sai-subtle-fill-hover: rgba(0, 0, 0, 0.035);
-    --sai-subtle-fill-pressed: rgba(0, 0, 0, 0.023);
+    --sai-accent-hover: var(--sai-accent-secondary);
+    --sai-accent-pressed: var(--sai-accent-tertiary);
+    --sai-control-fill-default: var(--sai-control-fill);
+    --sai-control-fill-secondary: var(--sai-control-fill-hover);
+    --sai-control-fill-input-active: var(--sai-control-fill-solid);
+    --sai-control-alt-fill-secondary: var(--sai-subtle-pressed);
+    --sai-control-stroke-default: var(--sai-control-stroke);
+    --sai-subtle-fill-hover: var(--sai-subtle-hover);
+    --sai-subtle-fill-pressed: var(--sai-subtle-pressed);
 
     display: flex;
     flex-direction: column;
@@ -61,12 +55,10 @@ body,
     max-width: calc(100vw - 32px);
     padding: 12px;
     color: var(--sai-text-primary);
-    background: #f9f9f9;
-    border: 1px solid var(--sai-control-stroke-default);
+    background: var(--sai-popup-fill);
+    border: 1px solid var(--sai-flyout-stroke);
     border-radius: var(--sai-radius-lg);
-    box-shadow:
-        rgba(0, 0, 0, 0.14) 0 8px 16px 0,
-        rgba(0, 0, 0, 0.12) 0 0 2px 0;
+    box-shadow: var(--sai-flyout-shadow);
 }
 
 .sai-ip-header {
@@ -274,7 +266,7 @@ body,
 
 .sai-ip-icon.selected {
     color: var(--sai-accent);
-    background: rgba(0, 120, 212, 0.12);
+    background: color-mix(in srgb, var(--sai-accent) 14%, transparent);
     border-color: var(--sai-accent);
 }
 
@@ -285,15 +277,13 @@ body,
     padding: 6px 9px 8px;
     font-size: 12px;
     line-height: 16px;
-    color: rgba(0, 0, 0, 0.89);
+    color: var(--sai-text-primary);
     white-space: nowrap;
     pointer-events: none;
-    background: #f9f9f9;
-    border: 1px solid rgba(0, 0, 0, 0.059);
+    background: var(--sai-popup-fill);
+    border: 1px solid var(--sai-flyout-stroke);
     border-radius: 8px;
-    box-shadow:
-        rgba(0, 0, 0, 0.14) 0 8px 16px 0,
-        rgba(0, 0, 0, 0.12) 0 0 2px 0;
+    box-shadow: var(--sai-flyout-shadow);
     opacity: 0;
 }
 
@@ -381,10 +371,11 @@ body,
     background: var(--sai-control-fill-secondary);
 }
 
+/* 强调色填充按钮：前景用 Text On Accent（浅色是白；深色强调色 #60cdff 上必须是黑） */
 .sai-ip-button.primary {
-    color: #fff;
+    color: var(--sai-text-on-accent);
     background: var(--sai-accent);
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: transparent;
 }
 
 .sai-ip-button.primary:hover {
@@ -404,10 +395,10 @@ body,
 /* 下拉框容器，对应 FluentAvalonia 的 FlyoutPresenter（无内边距、圆角、投影） */
 .blocklyDropDownDiv.sai-color-dropdown {
     padding: 0;
+    background-color: var(--sai-popup-fill);
+    border: 1px solid var(--sai-flyout-stroke);
     border-radius: 8px;
-    box-shadow:
-        rgba(0, 0, 0, 0.14) 0 8px 16px 0,
-        rgba(0, 0, 0, 0.12) 0 0 2px 0;
+    box-shadow: var(--sai-flyout-shadow);
 }
 
 /* Blockly 默认限制下拉内容高度为 300px，这里放开，避免底部被裁掉 */
@@ -416,18 +407,19 @@ body,
 }
 
 .sai-cp {
-    --sai-cp-accent: #0078d4;
-    --sai-cp-accent-hover: #006cbe;
-    --sai-cp-text: rgba(0, 0, 0, 0.89);
-    --sai-cp-text-secondary: rgba(0, 0, 0, 0.62);
-    --sai-cp-text-tertiary: rgba(0, 0, 0, 0.45);
-    --sai-cp-fill: rgba(255, 255, 255, 0.7);
-    --sai-cp-fill-secondary: rgba(249, 249, 249, 0.5);
-    --sai-cp-fill-input: #ffffff;
-    --sai-cp-fill-disabled: rgba(0, 0, 0, 0.024);
-    --sai-cp-stroke: rgba(0, 0, 0, 0.059);
-    --sai-cp-stroke-secondary: rgba(0, 0, 0, 0.161);
-    --sai-cp-stroke-strong: rgba(0, 0, 0, 0.447);
+    /* 配色全部引用主题令牌，深色模式由 :root 上的值接管 */
+    --sai-cp-accent: var(--sai-accent);
+    --sai-cp-accent-hover: var(--sai-accent-secondary);
+    --sai-cp-text: var(--sai-text-primary);
+    --sai-cp-text-secondary: var(--sai-text-secondary);
+    --sai-cp-text-tertiary: var(--sai-text-tertiary);
+    --sai-cp-fill: var(--sai-control-fill);
+    --sai-cp-fill-secondary: var(--sai-control-fill-hover);
+    --sai-cp-fill-input: var(--sai-control-fill-solid);
+    --sai-cp-fill-disabled: var(--sai-subtle-pressed);
+    --sai-cp-stroke: var(--sai-control-stroke);
+    --sai-cp-stroke-secondary: var(--sai-control-stroke-secondary);
+    --sai-cp-stroke-strong: var(--sai-control-strong-stroke);
 
     /* 用 flex 列布局，避免子元素的外边距溢出容器导致高度抖动 */
     display: flex;
@@ -442,7 +434,7 @@ body,
     font-size: 14px;
     line-height: 1.4;
     color: var(--sai-cp-text);
-    background: #f9f9f9;
+    background: var(--sai-popup-fill);
     user-select: none;
 }
 
@@ -694,9 +686,9 @@ body,
 }
 
 .sai-cp-segment.active {
-    color: #fff;
+    color: var(--sai-text-on-accent);
     background: var(--sai-cp-accent);
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: transparent;
 }
 
 /* 颜色代码输入框，对应 ColorView 组件页的 Hex 输入 */
@@ -712,7 +704,8 @@ body,
     align-items: center;
     justify-content: center;
     height: 100%;
-    font-size: 13px;
+    font-family: var(--sai-font-mono);
+    font-size: 12px;
     font-weight: 600;
     color: var(--sai-cp-text-tertiary);
     background: var(--sai-cp-fill-disabled);
@@ -726,9 +719,10 @@ body,
     width: 100%;
     height: 32px;
     padding: 3px 8px;
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-family: var(--sai-font-mono);
     font-size: 12px;
     line-height: 18px;
+    font-variant-ligatures: none;
     color: var(--sai-cp-text);
     text-transform: uppercase;
     background: var(--sai-cp-fill-input);
@@ -777,8 +771,8 @@ body,
     width: 100%;
     height: 26px;
     padding: 2px 6px;
-    font: inherit;
-    font-size: 13px;
+    font-family: var(--sai-font-mono);
+    font-size: 12px;
     color: var(--sai-cp-text);
     background: var(--sai-cp-fill-input);
     border: 1px solid var(--sai-cp-stroke-secondary);
@@ -927,9 +921,110 @@ body,
     border-radius: 4px;
 }
 
+/* ---------------------------------------------------------------------------
+   Blockly 原生对话框（变量命名 / 警告 / 确认）
+   浏览器默认的 <dialog> 在深色下是纯黑底 + 浅灰按钮，文字会和按钮底色撞在
+   一起；这里按 WinUI 的 ContentDialog 重画：SolidBackgroundFillColorBase 底、
+   8px 圆角、Smoke 遮罩、标准按钮 + 强调色主按钮。
+--------------------------------------------------------------------------- */
+
 dialog.blocklyDialog {
     margin: auto;
-    padding: 1em;
+    min-width: 320px;
+    max-width: min(560px, calc(100vw - 48px));
+    padding: 24px;
+    border: 1px solid var(--sai-surface-stroke);
+    border-radius: 8px;
+    background: var(--sai-app-background);
+    color: var(--sai-text-primary);
+    box-shadow: var(--sai-window-shadow);
+    font-family: var(--sai-font-ui);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+dialog.blocklyDialog::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.blocklyDialogForm {
+    row-gap: 12px;
+}
+
+.blocklyDialogPrompt,
+.blocklyDialogMessage {
+    color: var(--sai-text-primary);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* 输入框：WinUI TextBox（32px 高、底部强调描边） */
+dialog.blocklyDialog input.blocklyDialogInput {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 10px;
+    color: var(--sai-text-primary);
+    background: var(--sai-control-fill);
+    border: 1px solid var(--sai-control-stroke-secondary);
+    border-bottom-color: var(--sai-control-strong-stroke);
+    border-radius: 4px;
+    font-family: var(--sai-font-ui);
+    font-size: 14px;
+    outline: none;
+}
+
+dialog.blocklyDialog input.blocklyDialogInput:focus {
+    border-bottom: 2px solid var(--sai-accent);
+    padding-bottom: 0;
+}
+
+.blocklyDialogButtonRow {
+    column-gap: 8px;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button {
+    min-width: 96px;
+    height: 32px;
+    padding: 0 12px;
+    color: var(--sai-text-primary);
+    background: var(--sai-control-fill);
+    border: 1px solid var(--sai-control-stroke-secondary);
+    border-radius: 4px;
+    font-family: var(--sai-font-ui);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color 80ms linear;
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button:hover {
+    background: var(--sai-control-fill-hover);
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button:active {
+    background: var(--sai-subtle-pressed);
+}
+
+/* 主操作（确认）走强调色，前景用 Text On Accent（深色下是黑字） */
+dialog.blocklyDialog .blocklyDialogButtonRow button.blocklyDialogConfirmButton {
+    color: var(--sai-text-on-accent);
+    background: var(--sai-accent);
+    border-color: transparent;
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button.blocklyDialogConfirmButton:hover {
+    background: var(--sai-accent-secondary);
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button.blocklyDialogConfirmButton:active {
+    background: var(--sai-accent-tertiary);
+}
+
+dialog.blocklyDialog .blocklyDialogButtonRow button:focus-visible {
+    outline: 2px solid var(--sai-focus-stroke);
+    outline-offset: 1px;
 }
 
 /* 工具箱分类图标（来自后端分类元数据），样式对齐 Blockly 自带的分类图标 */
@@ -979,3 +1074,917 @@ dialog.blocklyDialog {
 input {
     background: var(--color-neutral-100);
 }
+
+/* ==========================================================================
+   编辑器外壳（对应 Figma 稿 BlocklyEditor-2）
+   --------------------------------------------------------------------------
+   这里只写「外壳」：顶栏、分类列表、工作区卡片、缩放按钮。
+   积木、flyout 里的积木、拖拽、选区全部仍是 Blockly 原生渲染。
+
+   颜色一律走 --sai-* 令牌（见 src/theme/tokens.ts），所以 dark 只要换一套
+   令牌就整页生效；本次只做了浅色的实际取值。
+   ========================================================================== */
+
+.sai-app {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    background: var(--sai-app-background);
+    color: var(--sai-text-primary);
+    font-family: var(--sai-font-ui);
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------- 顶栏 ---- */
+
+.sai-appbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 8px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    overflow: hidden;
+}
+
+.sai-appbar__icon {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 4px;
+}
+
+/* 窗口窄的时候标题和项目名先让位、省略掉，命令栏始终钉在右边 */
+.sai-appbar__title {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sai-appbar__project {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--sai-text-secondary);
+    max-width: min(40vw, 420px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sai-appbar__spacer {
+    flex: 1 1 auto;
+    min-width: 8px;
+}
+
+.sai-appbar__commands {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+/* 更窄的时候（宿主窗口被拖小）只留图标，命令栏不会把顶栏顶爆 */
+@media (max-width: 640px) {
+    .sai-cmd__label {
+        display: none;
+    }
+
+    .sai-cmd {
+        padding: 0 9px;
+    }
+
+    .sai-appbar__project {
+        display: none;
+    }
+}
+
+/* Command Bar 里的竖分隔线：4px 的槽位，中间一条 1px 线 */
+.sai-appbar__sep {
+    display: block;
+    width: 4px;
+    height: 32px;
+    background-image: linear-gradient(var(--sai-divider), var(--sai-divider));
+    background-size: 1px 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/*
+ * 设计稿的 Command Bar Button 外面是 74×40，但状态底色画在里面 68×34 的
+ * "Icon & Text" 上（四周内缩 3px、圆角 3px），所以底色交给 ::before 画，
+ * 按钮本身保持透明。内容相对按钮左 12px / 右 14px，正好落在内缩矩形里。
+ */
+.sai-cmd {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px 0 12px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--sai-text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.sai-cmd::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 3px;
+    background: transparent;
+    transition: background-color 80ms linear;
+}
+
+.sai-cmd:hover:not(:disabled)::before {
+    background: var(--sai-subtle-hover);
+}
+
+.sai-cmd:active:not(:disabled)::before {
+    background: var(--sai-subtle-pressed);
+}
+
+/*
+ * 选中态跟 WinUI 的 CommandBar ToggleButton 一致（Fluentv2.axaml 的
+ * AppBarToggleButtonBackgroundChecked = AccentFillColorDefault）：
+ * 强调色填充 + Text On Accent 前景，hover/press 依次用 accent 的 90%/80%。
+ */
+.sai-cmd.is-pressed::before {
+    background: var(--sai-accent);
+}
+
+.sai-cmd.is-pressed:hover:not(:disabled)::before {
+    background: var(--sai-accent-secondary);
+}
+
+.sai-cmd.is-pressed:active:not(:disabled)::before {
+    background: var(--sai-accent-tertiary);
+}
+
+.sai-cmd.is-pressed,
+.sai-cmd.is-pressed .sai-cmd__icon {
+    color: var(--sai-text-on-accent);
+}
+
+.sai-cmd:disabled {
+    color: var(--sai-text-tertiary);
+    cursor: default;
+}
+
+.sai-cmd:focus-visible {
+    outline: 2px solid var(--sai-focus-stroke);
+    outline-offset: -2px;
+}
+
+.sai-cmd__icon {
+    position: relative;
+    z-index: 1;
+    font-family: "Fluent System Icons";
+    font-size: 16px;
+    line-height: 16px;
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    color: inherit;
+}
+
+.sai-cmd__label {
+    position: relative;
+    z-index: 1;
+    color: inherit;
+}
+
+/* ------------------------------------------------------------- 编辑区 ---- */
+
+.sai-editor {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.sai-blockly {
+    --sai-toolbox-width: 240px;
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 工作区卡片：分类栏在左侧（不铺卡片），右边整块是半透明白 + 1px 描边 */
+.sai-blockly__card {
+    position: absolute;
+    left: var(--sai-toolbox-width);
+    right: 0;
+    top: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    background: var(--sai-layer-fill);
+    border: 1px solid var(--sai-card-stroke);
+    /* 直角：设计稿里工作区左上角不是圆角，和分类栏拼成一条直线 */
+    border-radius: 0;
+    pointer-events: none;
+}
+
+.sai-blockly__host {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+/*
+ * 积木配色保持 Blockly 原样（分类色 + 白字），所以深色模式下积木里的输入框
+ * 仍然是白底；但 Blockly 会用主题的 textColour 把内联编辑框的文字写成白色，
+ * 于是出现「白底白字」。这里把编辑框固定成白底深字。
+ */
+.sai-blockly .blocklyHtmlInput {
+    background-color: #ffffff !important;
+    color: rgba(0, 0, 0, 0.9) !important;
+}
+
+/* --------------------------------------------------- 分类列表（toolbox）-- */
+
+/* Blockly 自带：240 宽、#ddd 底、22px 行高、8px 左边框色条，全部要覆盖 */
+.sai-blockly .blocklyToolbox {
+    /* 宽度跟着内容走：最宽的一行 + 左右各 8px（共 16px）；但不小于设计稿的 240px */
+    width: max-content;
+    min-width: 240px;
+    /* 超长分类名（远端下发的分类）不能把整页顶宽，超过这里就省略 */
+    max-width: 320px;
+    box-sizing: border-box;
+    /* 必须不透明：Blockly 的 SVG 铺满整个 host，拖到左边的积木会从分类栏底下透出来。
+       Blockly 会把主题里的 toolboxBackgroundColour 写成这个 div 的内联 style，所以这里要 !important */
+    background-color: var(--sai-app-background) !important;
+    padding: 4px 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.sai-blockly .blocklyToolboxCategoryGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+.sai-blockly .blocklyToolboxCategoryContainer {
+    box-sizing: border-box;
+    width: 100%;
+    /* 行容器 30px + 行上下各 2px = 相邻分类视觉间隙 4px */
+    height: 30px;
+    display: flex;
+    align-items: center;
+    background: transparent;
+}
+
+.sai-blockly .blocklyToolboxCategory {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 26px;
+    line-height: 26px;
+    margin: 2px 0;
+    /* 左侧不留内边距：色条贴齐底板左缘；右侧内边距由列表的 8px 提供 */
+    padding: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: default;
+}
+
+/*
+ * 选中态在 Blockly 里是行元素（.blocklyToolboxCategory，带 .blocklyToolboxSelected）
+ * 上的内联 background-color（分类色），所以这里必须 !important 才能盖掉。
+ */
+.sai-blockly .blocklyToolboxCategory:not(.blocklyToolboxSelected):hover {
+    background-color: transparent !important;
+}
+
+.sai-blockly .blocklyToolboxCategoryContainer:hover .blocklyToolboxCategory:not(.blocklyToolboxSelected) {
+    background-color: var(--sai-subtle-hover) !important;
+}
+
+.sai-blockly .blocklyToolboxCategoryContainer:active .blocklyToolboxCategory:not(.blocklyToolboxSelected) {
+    background-color: var(--sai-subtle-pressed) !important;
+}
+
+/*
+ * 选中态背景用分类自己的颜色：设计稿里的 #005fb8 只是占位，Rest 0.9 / Hover 0.8，
+ * 色值由 SaiToolboxCategory 写成行级 --sai-cat-90 / --sai-cat-80。
+ */
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected {
+    background-color: var(--sai-cat-90, var(--sai-accent-secondary)) !important;
+}
+
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected:hover {
+    background-color: var(--sai-cat-80, var(--sai-accent-secondary)) !important;
+}
+
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected:active {
+    background-color: var(--sai-cat-90, var(--sai-accent-secondary)) !important;
+}
+
+.sai-blockly .blocklyToolboxCategoryContainer:focus-visible .blocklyToolboxCategory {
+    outline: 2px solid var(--sai-focus-stroke);
+    outline-offset: -2px;
+}
+
+.sai-blockly .blocklyTreeRowContentContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+/* 非选中按下时色条变短（设计稿 3×16 -> 3×10） */
+.sai-blockly .blocklyToolboxCategoryContainer:active .blocklyToolboxCategory:not(.blocklyToolboxSelected) .sai-toolbox-category-colour {
+    height: 10px;
+}
+
+/* 行内左侧 3×16 的分类色条 */
+.sai-blockly .sai-toolbox-category-colour {
+    flex: 0 0 3px;
+    width: 3px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--sai-accent);
+}
+
+.sai-blockly .sai-toolbox-category-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 0;
+    font-family: "Fluent System Icons";
+    font-size: 16px;
+    line-height: 16px;
+    text-align: center;
+    color: var(--sai-text-primary);
+}
+
+.sai-blockly .blocklyToolboxCategoryLabel {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font-family: var(--sai-font-ui);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--sai-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+}
+
+/* 选中态前景恒为白色：设计稿 Light/Dark 都是白字，不受 accent 文字色影响 */
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel,
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected .sai-toolbox-category-icon {
+    color: #ffffff !important;
+}
+
+/* 选中态按设计稿不显示色条，但保留占位，避免图标/文字左右跳动 */
+.sai-blockly .blocklyToolboxCategory.blocklyToolboxSelected .sai-toolbox-category-colour {
+    visibility: hidden;
+}
+
+/* 分类之间的分组线（Blockly 的 sep） */
+.sai-blockly .blocklyTreeSeparator {
+    width: auto;
+    height: 1px;
+    margin: 4px 8px;
+    background: var(--sai-divider);
+    border: 0;
+}
+
+/* ------------------------------------------------------------ flyout ---- */
+
+/* flyout 背景：不透明，盖住工作区，右缘一条描边把这一列和画布分开 */
+.sai-blockly .blocklyFlyoutBackground {
+    fill: var(--sai-flyout-fill);
+    fill-opacity: 1;
+    stroke: var(--sai-flyout-stroke);
+    stroke-width: 1;
+}
+
+/*
+ * flyout 的提升阴影。
+ *
+ * 阴影必须画在 HTML 层：Blockly 的 flyout 背景是 SVG <rect>，给它加 filter 会被
+ * SVG 裁掉、加 box-shadow 又不适用。这一层贴在分类栏右边、宽度跟 flyout 同步，
+ * 因为 Blockly 的 SVG 背景是透明的，阴影就从 flyout 右缘渗到画布上。
+ */
+.sai-blockly__flyout-shadow {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    /* 几何（left/top/width/height）由 trackFlyouts 按当前打开的 flyout 直接写死 */
+    border-radius: 0;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18), 1px 0 0 rgba(0, 0, 0, 0.04);
+}
+
+.sai-blockly__flyout-shadow.is-visible {
+    display: block;
+}
+
+/* 背包 flyout 贴在右边，阴影要往左翻 */
+.sai-blockly__flyout-shadow.is-right {
+    border-radius: 0;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18), -1px 0 0 rgba(0, 0, 0, 0.04);
+}
+
+[data-sai-theme="dark"] .sai-blockly__flyout-shadow {
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.46), 1px 0 0 rgba(0, 0, 0, 0.2);
+}
+
+[data-sai-theme="dark"] .sai-blockly__flyout-shadow.is-right {
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.46), -1px 0 0 rgba(0, 0, 0, 0.2);
+}
+
+/* 工作区背景交给卡片，这里不要 Blockly 的 1px 描边 */
+.sai-blockly .blocklyMainBackground {
+    stroke: none;
+}
+
+/*
+ * 原生「背包」按钮（插件提供的 g.blocklyBackpackContainer）在右上角，
+ * 设计稿里改成了顶栏的「背包」命令，所以这里只隐藏按钮本身，背包功能不受影响。
+ */
+.sai-blockly .blocklyBackpackContainer {
+    display: none;
+}
+
+/*
+ * 设计稿里没有滚动条。但 Blockly 的 parseMoveOptions 规定 scrollbars=false 时
+ * wheel/drag 一并被置为 false（工作区就不能拖了），所以保留 scrollbars，
+ * 只把滚动条本体藏起来：平移靠拖拽/滚轮，视觉上依旧干净。
+ */
+.sai-blockly .blocklyScrollbarHorizontal,
+.sai-blockly .blocklyScrollbarVertical {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* 滚动条：设计稿里几乎不可见，热区仍是 Blockly 自己的 */
+.sai-blockly .blocklyScrollbarHandle {
+    fill: var(--sai-text-tertiary) !important;
+    fill-opacity: 0.35 !important;
+}
+
+.sai-blockly .blocklyFlyoutScrollbar .blocklyScrollbarBackground,
+.sai-blockly .blocklyFlyoutScrollbar .blocklyScrollbarHandle {
+    fill: var(--sai-text-tertiary) !important;
+    fill-opacity: 0.2 !important;
+}
+
+.sai-blockly .blocklyFlyoutScrollbar .blocklyScrollbarBackground {
+    fill: transparent !important;
+}
+
+/* --------------------------------------------------------- 缩放按钮 ---- */
+
+.sai-zoom {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 80;
+    pointer-events: none;
+}
+
+.sai-zoom__btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    /* 实心底：按钮下面就是画布，半透明会透出积木 */
+    border: 1px solid var(--sai-control-stroke);
+    border-radius: 9999px;
+    background: var(--sai-control-fill-solid);
+    box-shadow: var(--sai-control-shadow);
+    color: var(--sai-text-primary);
+    font-family: "Fluent System Icons";
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 80ms linear;
+}
+
+.sai-zoom__btn:hover {
+    background: var(--sai-control-fill-solid-hover);
+}
+
+.sai-zoom__btn:active {
+    background: var(--sai-control-fill-solid-hover);
+    filter: brightness(0.96);
+}
+
+.sai-zoom__btn:focus-visible {
+    outline: 2px solid var(--sai-focus-stroke);
+    outline-offset: 2px;
+}
+
+
+/* ------------------------------------------------------ 运行输出面板 ---- */
+
+/*
+ * 设计稿 RunOutput（553×340，按需求改成 560×320）：Fluent 窗口样式 ——
+ * Mica 半透明底 + 1px 外描边 + 两层窗口阴影，标题栏 32px，
+ * 右上角「清空」（16px 扫帚图标 + 12px 文字）+ 46×32 关闭按钮。
+ */
+.sai-runoutput {
+    position: fixed;
+    /* 要压在 Blockly 的 SVG 画布、分类栏（Blockly 内联 z-index 70）和 flyout 之上；
+       仍低于 Blockly 的下拉/右键浮层（.blocklyWidgetDiv / .blocklyDropDownDiv，999+），
+       这样浮层菜单打开时还能盖住面板 */
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--sai-surface-stroke);
+    border-radius: 7px;
+    background: var(--sai-window-fill);
+    -webkit-backdrop-filter: blur(60px) saturate(1.4);
+    backdrop-filter: blur(60px) saturate(1.4);
+    box-shadow: var(--sai-window-shadow);
+    font-family: var(--sai-font-ui);
+    color: var(--sai-text-primary);
+}
+
+.sai-runoutput__titlebar {
+    display: flex;
+    flex: 0 0 32px;
+    align-items: center;
+    height: 32px;
+    padding-left: 12px;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+}
+
+.sai-runoutput__title {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--sai-text-primary);
+}
+
+.sai-runoutput__status {
+    margin-left: 12px;
+    overflow: hidden;
+    max-width: 45%;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--sai-text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sai-runoutput__spacer {
+    flex: 1 1 auto;
+}
+
+.sai-runoutput__action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    /* 设计稿里「清空」按钮右边缘紧贴关闭按钮，间距由按钮内边距提供 */
+    margin-right: 0;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--sai-text-primary);
+    font-family: var(--sai-font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+    transition: background-color 80ms linear;
+}
+
+.sai-runoutput__action:hover {
+    background: var(--sai-subtle-hover);
+}
+
+.sai-runoutput__action:active {
+    background: var(--sai-subtle-pressed);
+}
+
+.sai-runoutput__action-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    font-family: "Fluent System Icons";
+    font-size: 16px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.sai-runoutput__close {
+    display: inline-flex;
+    flex: 0 0 46px;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 32px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sai-text-primary);
+    font-family: "Fluent System Icons";
+    font-size: 16px;
+    line-height: 16px;
+    cursor: pointer;
+    transition: background-color 80ms linear;
+}
+
+/* 标题栏关闭按钮：Figma 里 Hover = 满红底 + 纯白图标，Pressed = 90% 底 + 70% 图标 */
+.sai-runoutput__close:hover {
+    background: rgba(196, 43, 28, 1);
+    color: #ffffff;
+}
+
+.sai-runoutput__close:active {
+    background: rgba(196, 43, 28, 0.9);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.sai-runoutput__action:focus-visible,
+.sai-runoutput__close:focus-visible {
+    outline: 2px solid var(--sai-focus-stroke);
+    outline-offset: -2px;
+}
+
+/* 内容层：设计稿是 50% 白叠在 Mica 上，上沿留一条卡片描边分隔标题栏 */
+.sai-runoutput__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+    border-top: 1px solid var(--sai-card-stroke);
+    background: var(--sai-layer-fill);
+    font-family: "Cascadia Mono", "Consolas", ui-monospace, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.sai-runoutput__empty {
+    color: var(--sai-text-tertiary);
+}
+
+.sai-runoutput__line--debug {
+    color: var(--sai-text-tertiary);
+}
+
+.sai-runoutput__line--info {
+    color: var(--sai-text-primary);
+}
+
+.sai-runoutput__line--warn {
+    color: var(--sai-warning);
+}
+
+.sai-runoutput__line--error {
+    color: var(--sai-danger);
+}
+
+/* --------------------------------------------------- 运行输出缩放手柄 ---- */
+
+.sai-runoutput__resize {
+    position: absolute;
+    z-index: 2;
+    touch-action: none;
+}
+
+/* 右边缘：从标题栏下面开始，别抢掉关闭按钮的点击 */
+.sai-runoutput__resize--e {
+    top: 32px;
+    right: 0;
+    width: 6px;
+    height: calc(100% - 32px);
+    cursor: ew-resize;
+}
+
+/* 下边缘 */
+.sai-runoutput__resize--s {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 6px;
+    cursor: ns-resize;
+}
+
+/* 右下角 */
+.sai-runoutput__resize--se {
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+}
+
+/* ------------------------------------------------- 工作区右键菜单（WinUI）-- */
+
+/*
+ * Blockly 自带：白底、13px Arial、1px 透明边框、3px 模糊阴影、条目 6px 15px。
+ * 对齐 WinUI MenuFlyout：AcrylicInApp 底 + SurfaceStrokeColorFlyout 1px 边框、
+ * 圆角 8、内边距 2px 0、条目 margin 2px 4px / padding 4px 11px 5px、圆角 4、14px。
+ */
+.blocklyWidgetDiv .blocklyMenu.blocklyContextMenu {
+    padding: 2px 0;
+    border: 1px solid var(--sai-flyout-stroke);
+    border-radius: 8px;
+    background: var(--sai-menu-fill);
+    -webkit-backdrop-filter: var(--sai-menu-blur);
+    backdrop-filter: var(--sai-menu-blur);
+    box-shadow: var(--sai-flyout-shadow);
+    font-family: var(--sai-font-ui);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--sai-text-primary);
+}
+
+.blocklyWidgetDiv .blocklyMenu.blocklyContextMenu:focus {
+    box-shadow: var(--sai-flyout-shadow);
+    outline: none;
+}
+
+.blocklyWidgetDiv .blocklyContextMenu .blocklyMenuItem {
+    margin: 2px 4px;
+    padding: 4px 11px 5px;
+    min-width: 0;
+    border-radius: 4px;
+    color: var(--sai-text-primary);
+    font-size: 14px;
+    line-height: 20px;
+    transition: background-color 80ms linear;
+}
+
+.blocklyWidgetDiv .blocklyContextMenu .blocklyMenuItemHighlight {
+    background-color: var(--sai-subtle-hover);
+}
+
+.blocklyWidgetDiv .blocklyContextMenu .blocklyMenuItemDisabled {
+    color: var(--sai-text-tertiary);
+}
+
+.blocklyWidgetDiv .blocklyContextMenu .blocklyMenuItemContent .blocklyShortcut {
+    color: var(--sai-text-tertiary);
+}
+
+.blocklyWidgetDiv .blocklyContextMenu .blocklyMenuSeparator {
+    height: 1px;
+    margin: 2px 4px;
+    background-color: var(--sai-divider);
+}
+
+/* ------------------------------------------------ 字段下拉浮层（WinUI）-- */
+
+/*
+ * 只动弹出层，积木里字段本身（关闭态那个小圆角框）还是 Blockly 原样。
+ * Blockly 自带：白底、2px 圆角、1px #dadce0 边框、4px 内边距、13px Helvetica、
+ * 条目 6px 15px、选中项左侧 16px 勾选精灵图，外加一个旋转 45° 的白色小尖角。
+ * 这里换成 WinUI 3 的 ComboBox 下拉（取值同 FluentAvalonia：
+ * ComboBoxDropDownBackground = AcrylicInAppFillColorDefault、
+ * ComboBoxDropDownBorderBrush = SurfaceStrokeColorFlyout、OverlayCornerRadius = 8、
+ * ComboBoxItemThemePadding = 11,5,11,7、条目内缩 5,2、圆角 4、选中项左侧 3×16 强调色药丸）。
+ */
+.blocklyDropDownDiv:not(.sai-color-dropdown) {
+    padding: 0 !important;
+    border: 1px solid var(--sai-flyout-stroke) !important;
+    border-radius: 8px !important;
+    background: var(--sai-menu-fill) !important;
+    -webkit-backdrop-filter: var(--sai-menu-blur);
+    backdrop-filter: var(--sai-menu-blur);
+    box-shadow: var(--sai-flyout-shadow) !important;
+    color: var(--sai-text-primary) !important;
+    font-family: var(--sai-font-ui) !important;
+}
+
+.blocklyDropDownDiv:not(.sai-color-dropdown):focus {
+    box-shadow: var(--sai-flyout-shadow) !important;
+    outline: none;
+}
+
+/*
+ * 指向锚点的尖角：Blockly 用一个 16×16 的方块 rotate(45deg) 只露出一半，
+ * 底色/描边靠 inherit 跟随浮层，这里把它们换成令牌，让它和磨砂面板同一块料。
+ */
+.blocklyDropDownDiv .blocklyDropDownArrow {
+    display: block !important;
+    background-color: var(--sai-menu-fill) !important;
+    border-color: var(--sai-flyout-stroke) !important;
+}
+
+/* 颜色选择器面板是不透明的 popup 底，尖角跟着它走 */
+.blocklyDropDownDiv.sai-color-dropdown .blocklyDropDownArrow {
+    background-color: var(--sai-popup-fill) !important;
+}
+
+/*
+ * Blockly 会把内容高度算成内联 height，改过条目内边距后那个值就偏小，
+ * 这里交回给内容自己撑开。
+ */
+.blocklyDropDownDiv:not(.sai-color-dropdown) > .blocklyDropDownContent {
+    height: auto !important;
+    max-height: 320px;
+}
+
+.blocklyDropDownDiv .blocklyMenu.blocklyDropdownMenu {
+    background: transparent !important;
+    border: 0 !important;
+    font-family: var(--sai-font-ui) !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 32px;
+    margin: 2px 5px;
+    padding: 5px 11px 7px !important;
+    border-radius: 4px;
+    color: var(--sai-text-primary) !important;
+    font-family: var(--sai-font-ui) !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    transition: background-color 80ms linear;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemContent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 选中提示改用 ComboBox 的药丸（3×16，强调色），Blockly 的勾选精灵图不再显示 */
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemCheckbox {
+    display: none !important;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemSelected::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 1.5px;
+    background: var(--sai-accent);
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemSelected {
+    background-color: var(--sai-subtle-hover);
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemHighlight,
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemSelected.blocklyMenuItemHighlight {
+    background-color: var(--sai-subtle-hover) !important;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItem:active {
+    background-color: var(--sai-subtle-pressed) !important;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemDisabled,
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuItemDisabled .blocklyMenuItemContent {
+    color: var(--sai-text-tertiary) !important;
+}
+
+.blocklyDropDownDiv .blocklyDropdownMenu .blocklyMenuSeparator {
+    height: 1px;
+    margin: 2px 4px;
+    background-color: var(--sai-divider);
+}
+

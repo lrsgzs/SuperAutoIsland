@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Models.UI;
@@ -28,7 +30,47 @@ public partial class BlocklyEditorView : ViewBase
     public void LoadEditor(Uri uri, string? title = null)
     {
         Header = string.IsNullOrWhiteSpace(title) ? "Blockly 编辑器" : $"Blockly 编辑器 - {title}";
-        EditorWebView.Source = uri;
+        EditorWebView.Source = BuildEditorUri(uri);
+    }
+
+    /// <summary>
+    ///     给编辑器地址补上宿主相关的查询参数。
+    ///     <c>header=false</c>：窗口标题栏已经画了图标与标题，网页里不用再来一遍；
+    ///     <c>dark=dark|light|auto</c>：把当前 Avalonia 主题告诉网页；
+    ///     <c>webview=true</c>：告诉网页自己在 WebView 里跑（关窗确认由宿主弹，网页不插手）。
+    /// </summary>
+    private static Uri BuildEditorUri(Uri uri)
+    {
+        var builder = new UriBuilder(uri);
+        var query = new List<string>();
+
+        foreach (var pair in builder.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var key = pair.Split('=', 2)[0];
+            if (key is "header" or "dark" or "webview")
+            {
+                continue;
+            }
+
+            query.Add(pair);
+        }
+
+        query.Add("header=false");
+        query.Add($"dark={ResolveThemeMode()}");
+        query.Add("webview=true");
+        builder.Query = string.Join('&', query);
+        return builder.Uri;
+    }
+
+    private static string ResolveThemeMode()
+    {
+        var variant = Application.Current?.RequestedThemeVariant;
+        if (variant == ThemeVariant.Dark)
+        {
+            return "dark";
+        }
+
+        return variant == ThemeVariant.Light ? "light" : "auto";
     }
 
     private void OnClosing(object? sender, ViewClosingEventArgs e)
