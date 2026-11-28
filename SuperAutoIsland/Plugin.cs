@@ -52,31 +52,30 @@ public class Plugin : PluginBase
     public override void Initialize(HostBuilderContext context, IServiceCollection services)
     {
         // ascii 字符画后续再补
-
         _logger.Info("欢迎使用 SuperAutoIsland");
+
+        _logger.CancelPending = true;
         _logger.Info("初期化中...");
 
         _logger.Info("加载配置...");
+        
         GlobalConstants.PluginFolder = Info.PluginFolderPath;
         GlobalConstants.PluginConfigFolder = PluginConfigFolder;
         GlobalConstants.Configs.MainConfig = new MainConfigHandler();
         GlobalConstants.Configs.ProjectConfig = new ProjectConfigHandler();
         ProjectsConfigManager.Initialization();
 
-        _logger.Info("注册运行器...");
+        _logger.Info("注册服务...");
+        
+        services.AddSingleton<ISaiServer, SaiServerBridger>();
+        services.AddSingleton<DynamicTextProvider>();
+        
         services.AddSingleton<SaiBlockRunner>();
         services.AddSingleton<BlocklyRunner>();
         services.AddSingleton<CiRunner>();
 
-        _logger.Info("注册服务...");
-        services.AddSingleton<ISaiServer, SaiServerBridger>();
-        services.AddSingleton<DynamicTextProvider>();
-
-        _logger.Info("注册视图模型...");
-        services.AddTransient<SaiLogsViewModel>();
-        services.AddTransient<AutomationViewModel>();
-
-        _logger.Info("注册自动化元素...");
+        _logger.Info("注册元素...");
+        
         // 组件
         services.AddComponent<DynamicTextComponent, DynamicTextComponentSettingsControl>();
 
@@ -132,14 +131,20 @@ public class Plugin : PluginBase
 
         // 规则处理器
         services.AddSingleton<RuleHandlerService>();
-
-        _logger.Info("添加设置页面...");
+        
+        _logger.Info("注册视图...");
+        
+        services.AddTransient<SaiLogsViewModel>();
+        services.AddTransient<AutomationViewModel>();
+        
         services.AddSingleton<SaiLogsView>();
         
         services.AddSettingsPageGroup("sai.settings", FluentIcons.VehicleCarRegular, "SuperAutoIsland");
         services.AddSettingsPage<MainSettingsPage>();
         services.AddSettingsPage<BlocklySettingsPage>();
         services.AddSettingsPage<AutomationSettingsPage>();
+        
+        _logger.CancelPending = false;
 
         // 应用启动完毕
         AppBase.Current.AppStarted += (_, _) =>

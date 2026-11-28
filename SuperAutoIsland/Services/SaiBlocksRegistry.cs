@@ -84,7 +84,7 @@ public class SaiBlocksRegistry
 
         Categories = categories;
         Blocks = blocks;
-        Logger.Info($"已更新所有分类：{string.Join("、", Categories.Keys)}");
+        Logger.Debug($"已更新所有分类：{string.Join("、", Categories.Keys)}");
     }
 
     /// <summary>
