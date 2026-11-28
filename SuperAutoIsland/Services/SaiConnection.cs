@@ -377,7 +377,9 @@ public class SaiConnection(WebSocket websocket, SaiBlockRunner runner,
                     }
 
                     var returnJson = returnNode?.ToJsonString() ?? "{}";
-                    logger.Log("TRACE", $"服务器回复: {returnJson}");
+                    logger.Strip = true;
+                    logger.BaseLog("TRACE", $"服务器回复: {returnJson}");
+                    logger.Strip = false;
                     sendQueue.Writer.TryWrite(returnJson);
                 }
             }

@@ -13,6 +13,7 @@ public class Logger(string name, bool showTime = true, Theme? theme = null)
     public readonly string Name = name;
     public bool ShowTime = showTime;
     public Theme Theme = theme ?? DefaultThemes.Default;
+    public bool Strip = false;
 
     /// <summary>
     ///     基本日志函数
@@ -21,7 +22,7 @@ public class Logger(string name, bool showTime = true, Theme? theme = null)
     /// <param name="messages">消息</param>
     public void BaseLog(string level, params object[] messages)
     {
-        level = level.ToUpper();
+        level = level.ToUpperInvariant();
 
         var messageList = messages
             .Select(e => e.ToString() ?? "");
@@ -55,7 +56,7 @@ public class Logger(string name, bool showTime = true, Theme? theme = null)
             Console.WriteLine($"[{level}]");
             Console.ForegroundColor = originColor;
 
-            Console.WriteLine(message);
+            Console.WriteLine(Strip && message.Length > 256 ? message[..250] + "..." : message);
         }
     }
 
@@ -90,8 +91,7 @@ public class Logger(string name, bool showTime = true, Theme? theme = null)
     public void FormatException(Exception exception)
     {
         var exceptionType = exception.GetType().ToString();
-        Error(
-            $"{exceptionType}: {exception.Message}\nStackTrace:\n{exception.StackTrace}\nHelpLink: {exception.HelpLink}");
+        Error($"{exceptionType}: {exception.Message}\nStackTrace:\n{exception.StackTrace}");
     }
 }
 
