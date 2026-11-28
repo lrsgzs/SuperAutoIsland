@@ -11,7 +11,7 @@ import { openIconPicker } from './IconPickerDialog';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FALLBACK_FLUENT_GLYPH = '\ue9b0';
 const FALLBACK_LUCIDE_GLYPH = '\ue0ff';
-const LABEL_STYLE = "font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 11px;";
+const LABEL_STYLE = 'font-family: var(--sai-font-ui); font-size: 11px;';
 
 function defaultIconExpression(type: IconExpressionType): string {
     if (type === 'lucide') return formatIconExpression('lucide', FALLBACK_LUCIDE_GLYPH);

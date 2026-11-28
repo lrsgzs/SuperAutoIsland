@@ -10,8 +10,12 @@
 
 export type ThemeMode = 'light' | 'dark';
 
-/** 界面字体：直接交给浏览器默认 sans-serif，不引入也不点名任何具体字体族 */
-export const UI_FONT_STACK = 'sans-serif';
+/**
+ * 界面字体：HarmonyOS Sans 优先，其次微软雅黑，再次 Noto Sans SC，最后掉到浏览器默认 sans-serif。
+ * 只点名这一次，CSS / JS 里一律用 `--sai-font-ui`，不要再各自硬编码字体栈。
+ */
+export const UI_FONT_STACK =
+    '"HarmonyOS Sans SC", "HarmonyOS Sans", "Microsoft YaHei", "微软雅黑", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
 
 /** 等宽字体：颜色色码这类需要逐字对齐的文本用 */
 export const MONO_FONT_STACK = '"Cascadia Mono", "Consolas", ui-monospace, "Courier New", monospace';

@@ -1,7 +1,7 @@
 import * as Blockly from 'blockly';
 import ModernTheme from '@blockly/theme-modern';
 import { categoryBlockStyles } from '../blockly/utils/categoryColors';
-import { themeTokens, type ThemeMode } from './tokens';
+import { themeTokens, UI_FONT_STACK, type ThemeMode } from './tokens';
 
 /** 每种主题在 Blockly 注册表里的名字 */
 export const BLOCKLY_THEME_NAMES: Record<ThemeMode, string> = {
@@ -31,6 +31,9 @@ export function createBlocklyTheme(mode: ThemeMode): Blockly.Theme {
         base: ModernTheme,
         name: BLOCKLY_THEME_NAMES[mode],
         blockStyles: categoryBlockStyles,
+        // 积木文字/下拉菜单/输入框这些 Blockly 自己写进 CSS 的字体，跟着界面字体走，
+        // 否则画布上还是 Blockly 默认的 "Helvetica Neue", "Segoe UI" 那一套
+        fontStyle: { family: UI_FONT_STACK },
         componentStyles: {
             // 工作区背景交给 React 画的卡片，Blockly 这边保持透明（否则会盖住 Mica 底）
             workspaceBackgroundColour: 'transparent',

@@ -9,6 +9,11 @@ body,
     height: 100%;
 }
 
+html {
+    /* 全局默认字体：没自己指定字体的元素（含 Blockly 生成的界面 DOM）都继承这一套 */
+    font-family: var(--sai-font-ui, sans-serif);
+}
+
 @font-face {
     font-family: 'Fluent System Icons';
     src: url('../assets/fonts/FluentSystemIcons.ttf');
@@ -27,11 +32,7 @@ body,
     align-items: center;
     justify-content: center;
     background: rgba(0, 0, 0, 0.3);
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        sans-serif;
+    font-family: var(--sai-font-ui);
 }
 
 .sai-icon-picker {
@@ -426,11 +427,7 @@ body,
     flex-direction: column;
     box-sizing: border-box;
     width: 288px;
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        sans-serif;
+    font-family: var(--sai-font-ui);
     font-size: 14px;
     line-height: 1.4;
     color: var(--sai-cp-text);
