@@ -29,6 +29,24 @@ const SHOW_HEADER = new URLSearchParams(window.location.search).get('header') !=
  */
 const IN_WEBVIEW = new URLSearchParams(window.location.search).get('webview') === 'true';
 
+/**
+ * 启动遮罩的收尾：index.html 里内联的那段样式在 bundle 之前就开始画了，
+ * 这里负责在编辑器真正可用之后淡出并删掉它。
+ *
+ * 注意时机：React 挂载完只是壳子有了，Blockly 还要 inject、再等 load 把项目存档拿回来，
+ * 那之前工作区是一块空灰底——所以不能在挂载时就撤，得等 BlocklyContainer 的 onReady。
+ */
+const SPLASH_HOLD_MS = 256;
+
+function dismissSplash(): void {
+    const splash = document.getElementById('sai-splash');
+    if (!splash) return;
+
+    splash.classList.add('sai-splash-hidden');
+    // 等 fade 结束再删节点；定时器兜底（动画被禁用 / transitionend 丢失时也能清掉）
+    window.setTimeout(() => splash.remove(), 400);
+}
+
 function IndexPage() {
     const [logs, setLogs] = React.useState<RunLogLine[]>([]);
     const [status, setStatus] = React.useState('就绪');
@@ -49,6 +67,21 @@ function IndexPage() {
         handleRef.current = handle;
         setProjectName(handle.project.name);
         setReady(true);
+    }, []);
+
+    // Blockly 真的注入完（含项目存档载入）才撤启动遮罩：双层 rAF 等这一帧上屏，再计 SPLASH_HOLD_MS
+    React.useEffect(() => {
+        if (!ready) return;
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => window.setTimeout(dismissSplash, SPLASH_HOLD_MS));
+        });
+    }, [ready]);
+
+    // 初始化炸了也得把遮罩撤掉，不然用户永远对着转圈的「正在加载」
+    const handleInitError = React.useCallback(() => {
+        dismissSplash();
+        setStatus('编辑器初始化失败');
     }, []);
 
     // 背包除了顶栏按钮，还能点工作区 / 按 Esc 关掉，状态得跟着 Blockly 的实际状态走
@@ -198,7 +231,7 @@ function IndexPage() {
             />
 
             <div className="sai-editor">
-                <BlocklyContainer onReady={handleReady} />
+                <BlocklyContainer onReady={handleReady} onInitError={handleInitError} />
             </div>
 
             <RunOutputPanel

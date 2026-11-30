@@ -122,14 +122,18 @@ function trackFlyouts(shell: HTMLElement, host: HTMLElement): () => void {
 export interface BlocklyContainerProps {
     /** 注入完成、项目存档载入之后回调 */
     onReady?: (handle: EditorHandle) => void;
+    /** 注入失败时回调（调用方要把启动遮罩撤掉，别让它一直转圈） */
+    onInitError?: (error: unknown) => void;
 }
 
-export default function BlocklyContainer({ onReady }: BlocklyContainerProps) {
+export default function BlocklyContainer({ onReady, onInitError }: BlocklyContainerProps) {
     const shellRef = useRef<HTMLDivElement>(null);
     const hostRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<EditorHandle | null>(null);
     const onReadyRef = useRef(onReady);
     onReadyRef.current = onReady;
+    const onInitErrorRef = useRef(onInitError);
+    onInitErrorRef.current = onInitError;
 
     useEffect(() => {
         const host = hostRef.current;
@@ -151,6 +155,7 @@ export default function BlocklyContainer({ onReady }: BlocklyContainerProps) {
             })
             .catch((error: unknown) => {
                 console.error('[SAI] Blockly 初始化失败', error);
+                if (!disposed) onInitErrorRef.current?.(error);
             });
 
         return () => {

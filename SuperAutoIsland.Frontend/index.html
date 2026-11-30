@@ -4,10 +4,117 @@
         <meta charset="UTF-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />
         <title>SuperAutoIsland - 编辑器</title>
+        <style>
+            /*
+             * 启动遮罩。必须内联，不能放进 base.css：这段要盖住的正是
+             * 「HTML 已经画出来了、但 JS / CSS bundle 还没到位」的空窗期。
+             */
+            #sai-splash {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                align-items: center;
+                justify-content: center;
+                font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+                font-size: 13px;
+                letter-spacing: 0.5px;
+                color: #1b1b1b;
+                background: #f3f3f3;
+                transition: opacity 180ms ease-out;
+            }
+
+            #sai-splash .sai-splash-ring {
+                width: 28px;
+                height: 28px;
+                border: 3px solid rgb(0 95 184 / 20%);
+                border-top-color: #005fb8;
+                border-radius: 50%;
+                animation: sai-splash-spin 700ms linear infinite;
+            }
+
+            #sai-splash.sai-splash-hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            @keyframes sai-splash-spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            @media (prefers-color-scheme: dark) {
+                #sai-splash {
+                    color: #f2f2f2;
+                    background: #202020;
+                }
+
+                #sai-splash .sai-splash-ring {
+                    border-color: rgb(96 205 255 / 20%);
+                    border-top-color: #60cdff;
+                }
+            }
+
+            /* 宿主通过 ?dark= 显式指定时，以它为准（普通浏览器打开时没有这个参数，走上面的系统偏好） */
+            html[data-sai-theme='light'] #sai-splash {
+                color: #1b1b1b;
+                background: #f3f3f3;
+            }
+
+            html[data-sai-theme='light'] #sai-splash .sai-splash-ring {
+                border-color: rgb(0 95 184 / 20%);
+                border-top-color: #005fb8;
+            }
+
+            html[data-sai-theme='dark'] #sai-splash {
+                color: #f2f2f2;
+                background: #202020;
+            }
+
+            html[data-sai-theme='dark'] #sai-splash .sai-splash-ring {
+                border-color: rgb(96 205 255 / 20%);
+                border-top-color: #60cdff;
+            }
+        </style>
+        <script>
+            // 先把宿主传来的主题落到 <html> 上，遮罩配色不用等 bundle 起来才对齐
+            (function () {
+                var flag = new URLSearchParams(window.location.search).get('dark');
+                if (flag === 'dark' || flag === 'true') document.documentElement.dataset.saiTheme = 'dark';
+                else if (flag === 'light' || flag === 'false') document.documentElement.dataset.saiTheme = 'light';
+            })();
+        </script>
     </head>
     <body>
         <noscript>肥肠抱歉，js无了，tm能用。</noscript>
+        <div id="sai-splash">
+            <div class="sai-splash-ring"></div>
+            <div id="sai-splash-text">SuperAutoIsland 正在加载…</div>
+        </div>
         <div id="app"></div>
         <script src="/src/pages/index.tsx" type="module"></script>
+        <script>
+            /*
+             * 兜底：bundle 加载失败或后端连不上时，index.tsx 里的 dismissSplash 永远不会执行，
+             * 别让人对着一个永远转圈的遮罩。8s 换成超时文案，16s 直接撤掉（此时页面本身也多半是坏的）。
+             */
+            (function () {
+                window.setTimeout(function () {
+                    var splash = document.getElementById('sai-splash');
+                    if (!splash) return;
+                    var ring = splash.querySelector('.sai-splash-ring');
+                    if (ring) ring.style.display = 'none';
+                    document.getElementById('sai-splash-text').textContent = '加载超时：请检查后端是否在运行';
+                }, 8000);
+
+                window.setTimeout(function () {
+                    var splash = document.getElementById('sai-splash');
+                    if (splash) splash.remove();
+                }, 16000);
+            })();
+        </script>
     </body>
 </html>
