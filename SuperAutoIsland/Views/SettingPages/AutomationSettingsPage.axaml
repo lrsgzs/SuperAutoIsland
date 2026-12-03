@@ -43,7 +43,7 @@
                             </Style>
                         </Button.Styles>
 
-                        <ci:IconText Glyph="&#xE689;" Text="新建..."
+                        <ci:IconText Icon="DocumentAddRegular" Text="新建..."
                                      Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
 
                         <Button.Flyout>
@@ -149,7 +149,7 @@
 
                                 <Expander Classes="compact stretch-header">
                                     <Expander.Header>
-                                        <ci:IconText Glyph="&#xE9E4;" Text="项目信息" />
+                                        <ci:IconText Icon="InfoRegular" Text="项目信息" />
                                     </Expander.Header>
 
                                     <StackPanel>
@@ -189,11 +189,12 @@
                                                                      ConverterParameter="{x:Static enums:ProjectsType.CiActionSet}" />
                                                         </MultiBinding>
                                                     </Button.IsVisible>
-                                                    <ci:IconText Glyph="&#xEDBF;" Text="试运行" />
+                                                    <ci:IconText Icon="PlayCircleHintHalfRegular" Text="试运行" />
                                                 </Button>
 
                                                 <Button>
-                                                    <ci:IconText Glyph="&#xE61D;" Text="删除" Foreground="IndianRed" />
+                                                    <ci:IconText Icon="DeleteRegular" Text="删除"
+                                                                 Foreground="IndianRed" />
 
                                                     <Button.Flyout>
                                                         <Flyout>
@@ -218,16 +219,16 @@
                                 <Expander Classes="compact stretch-header"
                                           IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:ProjectsType.BlocklyAction}}">
                                     <Expander.Header>
-                                        <ci:IconText Glyph="&#xE01F;" Text="Blockly" />
+                                        <ci:IconText Icon="AlignSpaceEvenlyVerticalRegular" Text="Blockly" />
                                     </Expander.Header>
 
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button Click="OpenProjectEditorButton_Click">
-                                            <ci:IconText Glyph="&#xEC2E;" Text="打开编辑器" />
+                                            <ci:IconText Icon="OpenRegular" Text="打开编辑器" />
                                         </Button>
 
                                         <Button Click="ViewBlocklyCodeButton_OnClick">
-                                            <ci:IconText Glyph="{ci:FI CodeRegular}" Text="查看 JS 代码" />
+                                            <ci:IconText Icon="CodeRegular" Text="查看 JS 代码" />
                                         </Button>
                                     </StackPanel>
                                 </Expander>
@@ -235,16 +236,18 @@
                                 <Expander Classes="compact stretch-header"
                                           IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:ProjectsType.CiRuleset}}">
                                     <Expander.Header>
-                                        <ci:IconText Glyph="&#xF17E;" Text="规则集" />
+                                        <ci:IconText Icon="TagMultipleRegular" Text="规则集" />
                                     </Expander.Header>
+                                    
                                     <ci:RulesetControl Ruleset="{Binding Ruleset}" ShowTitle="False" />
                                 </Expander>
 
                                 <Expander Classes="compact stretch-header"
                                           IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:ProjectsType.CiActionSet}}">
                                     <Expander.Header>
-                                        <ci:IconText Glyph="&#xE01F;" Text="行动组" />
+                                        <ci:IconText Icon="AirplaneTakeOffRegular" Text="行动组" />
                                     </Expander.Header>
+                                    
                                     <ciControlsAutomation:ActionControl
                                         ActionSet="{Binding Converter={StaticResource ActionsToActionSetConverter}, Mode=TwoWay}" />
                                 </Expander>
@@ -252,20 +255,27 @@
                                 <Expander Classes="compact stretch-header"
                                           IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:ProjectsType.JavaScriptAction}}">
                                     <Expander.Header>
-                                        <ci:IconText Glyph="&#xE01F;" Text="JavaScript" />
+                                        <ci:IconText Icon="JavascriptRegular" Text="JavaScript" />
                                     </Expander.Header>
 
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Button Click="OpenJavaScriptEditorButton_OnClick">
-                                            <ci:IconText Glyph="{ci:FI CodeRegular}" Text="打开编辑器" />
+                                            <ci:IconText Icon="CodeRegular" Text="打开编辑器" />
                                         </Button>
 
                                         <Button Click="OpenJavaScriptFolderButton_OnClick"
                                                 IsVisible="{Binding #Page.IsDesktop}">
-                                            <ci:IconText Glyph="{ci:FI FolderOpenRegular}" Text="打开所在文件夹" />
+                                            <ci:IconText Icon="FolderOpenRegular" Text="打开所在文件夹" />
                                         </Button>
                                     </StackPanel>
                                 </Expander>
+                                
+                                <StackPanel Orientation="Horizontal" ToolTip.Tip="GUID" HorizontalAlignment="Left">
+                                    <ci:FluentIcon Icon="CodeRegular" VerticalAlignment="Center" />
+                                    <SelectableTextBlock Text="{Binding Id, Mode=OneWay}"
+                                                         Margin="4 0 0 0"
+                                                         VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
                     </DataTemplate>
@@ -276,7 +286,7 @@
                         <ci:StickerControl Width="75" Height="75"
                                            StickerSource="avares://ClassIsland/Assets/HoYoStickers/光辉矢愿_瞄准.png"
                                            StickerToolTip="光辉矢愿_瞄准"
-                                           FallbackIcon="{ci:FluentIconSource &#xEEF1;, FontSize=75}" />
+                                           FallbackIcon="{ci:FluentIconSource Icon=ScriptRegular, FontSize=75}" />
 
                         <TextBlock Text="在左侧选择或添加一个自动化，然后在此处进行设置。"
                                    Margin="0 8 0 0"
