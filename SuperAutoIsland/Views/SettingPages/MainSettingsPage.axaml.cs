@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -8,6 +9,7 @@ using ClassIsland.Core.Helpers.UI;
 using ClassIsland.Core.Icons;
 using ClassIsland.Core.Models.UI;
 using ClassIsland.Shared;
+using SuperAutoIsland.Interface.Services;
 using SuperAutoIsland.Models.Settings;
 using SuperAutoIsland.Shared;
 
@@ -30,6 +32,7 @@ public partial class MainSettingsPage : SettingsPageBase
         InitializeComponent();
 
         Settings.RestartPropertyChanged += SettingsOnRestartPropertyChanged;
+        Settings.PropertyChanged += SettingsOnPropertyChanged;
 
         DebugComboBox.ItemsSource = ActionSerializer.GetActionsId();
     }
@@ -57,6 +60,31 @@ public partial class MainSettingsPage : SettingsPageBase
     }
 
     /// <summary>
+    ///     彩蛋开关变化时立即重置彩蛋界面并刷新积木元数据，
+    ///     避免关闭彩蛋后 Sandrone 背景仍然显示、积木默认文案仍是旧值。
+    /// </summary>
+    private void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainConfigModel.EnableEasterEggs))
+        {
+            return;
+        }
+
+        ResetEasterEggs();
+        IAppHost.GetService<ISaiServer>().NotifyCategoryUpdated();
+    }
+
+    /// <summary>
+    ///     重置彩蛋界面状态
+    /// </summary>
+    private void ResetEasterEggs()
+    {
+        ImageVisibility.IsVisible = false;
+        ImageVisibility.IsChecked = false;
+        _clickCounts = 0;
+    }
+
+    /// <summary>
     ///     查看日志点击事件
     /// </summary>
     private void ViewLogsButton_OnClick(object? sender, RoutedEventArgs e)
@@ -76,9 +104,7 @@ public partial class MainSettingsPage : SettingsPageBase
     {
         if (!Settings.EnableEasterEggs)
         {
-            ImageVisibility.IsVisible = false;
-            ImageVisibility.IsChecked = false;
-            _clickCounts = 0;
+            ResetEasterEggs();
             return;
         }
 

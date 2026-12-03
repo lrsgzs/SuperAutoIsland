@@ -22,36 +22,19 @@ public class SelectingDialogBlock : DataBlockBase
 
     public override void GetFields(FieldsRegister it)
     {
-        if (GlobalConstants.Configs.MainConfig!.Data.EnableEasterEggs)
-        {
-            it
-                .AddDummy()
-                .AddField("Header", BasicFields.Text("标题", "ChooseOne..."))
-                .AddField("Message", BasicFields.Text("消息", "请选择你的心向之物。"))
-                .AddField("Items", BasicFields.Dictionary("项目字典"))
-                .AddDummy("↑ 键为返回值")
-                .AddDummy("↑ 值为显示文本")
-                .AddField("Default", BasicFields.Text("默认键(可空)", "sandrone"));
-        }
-        else
-        {
-            it
-                .AddDummy()
-                .AddField("Header", BasicFields.Text("标题", "选择一项..."))
-                .AddField("Message", BasicFields.Text("消息", "请选择一个项目。"))
-                .AddField("Items", BasicFields.Dictionary("项目字典"))
-                .AddDummy("↑ 键为返回值")
-                .AddDummy("↑ 值为显示文本")
-                .AddField("Default", BasicFields.Text("默认键(可空)", string.Empty));
-        }
-
-        it
-            .AddField("Topmost", BasicFields.Boolean("置顶？"))
-            .AddField("CountdownEnabled", BasicFields.Boolean("启用倒计时？", true))
-            .AddField("CountdownMode", BasicFields.Dropdown("倒计时模式", [
-                ("可交互前倒计时", "0"), ("默认交互倒计时", "1")
-            ], true))
-            .AddField("CountdownTime", BasicFields.Number("倒计时时长(s)", 5));
+        it.AddDummy()
+          .AddField("Header", BasicFields.Text("标题", DialogDefaults.SelectingHeader))
+          .AddField("Message", BasicFields.Text("消息", DialogDefaults.SelectingMessage))
+          .AddField("Items", BasicFields.Dictionary("项目字典"))
+          .AddDummy("↑ 键为返回值")
+          .AddDummy("↑ 值为显示文本")
+          .AddField("Default", BasicFields.Text("默认键(可空)", DialogDefaults.SelectingDefault))
+          .AddField("Topmost", BasicFields.Boolean("置顶？"))
+          .AddField("CountdownEnabled", BasicFields.Boolean("启用倒计时？", true))
+          .AddField("CountdownMode", BasicFields.Dropdown("倒计时模式", [
+              ("可交互前倒计时", "0"), ("默认交互倒计时", "1")
+          ], true))
+          .AddField("CountdownTime", BasicFields.Number("倒计时时长(s)", 5));
     }
 
     public override async Task<object> Handler(object? data)

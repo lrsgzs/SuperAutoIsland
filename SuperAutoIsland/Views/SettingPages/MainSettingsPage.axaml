@@ -131,7 +131,7 @@
 
                     <fa:FASettingsExpanderItem IconSource="{ci:FluentIconSource Glyph={ci:FI FoodEggRegular}}"
                                                Content="启用彩蛋"
-                                               Description="指定是否启用 SAI 私藏彩蛋。修改后需要重启以完全生效"
+                                               Description="指定是否启用 SAI 私藏彩蛋。"
                                                PointerPressed="EasterEggsItem_OnClick">
                         <fa:FASettingsExpanderItem.Footer>
                             <ToggleSwitch IsChecked="{Binding Settings.EnableEasterEggs}" />

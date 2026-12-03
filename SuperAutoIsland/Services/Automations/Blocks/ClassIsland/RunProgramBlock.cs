@@ -23,8 +23,8 @@ public class ClassIslandRunProgramBlock : ActionBlockBase
     public override ActionItem Wrapper(ActionItem actionItem)
     {
         var raw = actionItem.Settings is JsonElement json
-            ? json
-            : JsonSerializer.SerializeToElement(actionItem.Settings);
+                      ? json
+                      : JsonSerializer.SerializeToElement(actionItem.Settings);
         var settings = raw.Deserialize<RunActionSettings>() ?? new RunActionSettings();
         settings.RunType = RunActionSettings.RunActionRunType.Application;
 

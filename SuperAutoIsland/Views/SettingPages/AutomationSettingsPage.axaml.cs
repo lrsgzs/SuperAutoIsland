@@ -74,7 +74,7 @@ public partial class AutomationSettingsPage : SettingsPageBase
 
     public AutomationSettingsPage()
     {
-        if (GlobalConstants.Configs.MainConfig!.Data.EnableEasterEggs)
+        if (EasterEggs.Enabled)
         {
             ProjectTypeNodes[0].ToolTip = "析构万理的 Blockly 先生";
             ProjectTypeNodes[1].ToolTip = "闪耀千星的 JS 女士";

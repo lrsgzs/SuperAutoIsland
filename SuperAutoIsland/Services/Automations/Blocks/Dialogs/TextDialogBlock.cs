@@ -23,24 +23,11 @@ public class TextDialogBlock : DataBlockBase
 
     public override void GetFields(FieldsRegister it)
     {
-        if (GlobalConstants.Configs.MainConfig!.Data.EnableEasterEggs)
-        {
-            it
-                .AddDummy()
-                .AddField("Header", BasicFields.Text("标题", "运行世界式..."))
-                .AddField("Message", BasicFields.Text("消息", "请输入要运行的世界式。"))
-                .AddField("DefaultText", BasicFields.Text("默认文本", "世界式·反转「归约」"));
-        }
-        else
-        {
-            it
-                .AddDummy()
-                .AddField("Header", BasicFields.Text("标题", "输入文本..."))
-                .AddField("Message", BasicFields.Text("消息", "请输入文本。"))
-                .AddField("DefaultText", BasicFields.Text("默认文本"));
-        }
-
         it
+            .AddDummy()
+            .AddField("Header", BasicFields.Text("标题", DialogDefaults.TextHeader))
+            .AddField("Message", BasicFields.Text("消息", DialogDefaults.TextMessage))
+            .AddField("DefaultText", BasicFields.Text("默认文本", DialogDefaults.TextDefaultText))
             .AddField("OkText", BasicFields.Text("「Ok」按钮文本", "确定"))
             .AddField("CancelText", BasicFields.Text("「Cancel」按钮文本", "取消"))
             .AddField("Topmost", BasicFields.Boolean("置顶？"))

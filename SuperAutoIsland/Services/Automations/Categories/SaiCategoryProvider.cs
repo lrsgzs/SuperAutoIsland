@@ -4,6 +4,7 @@ using SuperAutoIsland.Interface.Services;
 using SuperAutoIsland.Models.Actions;
 using SuperAutoIsland.Services.Automations.Blocks.Dialogs;
 using SuperAutoIsland.Services.Automations.Blocks.DynamicText;
+using SuperAutoIsland.Shared;
 
 namespace SuperAutoIsland.Services.Automations.Categories;
 
@@ -125,9 +126,10 @@ public class SaiCategoryProvider : ICategoryProvider
                 Fields = new Dictionary<string, Field>
                 {
                     ["dummy1"] = BasicFields.Dummy(""),
-                    ["Header"] = BasicFields.Text("标题", "选择您的答案..."),
+                    ["Header"] =
+                        BasicFields.Text("标题", DialogDefaults.YesNoHeader),
                     ["Message"] =
-                        BasicFields.Text("消息", "NO ONE YES MAN!"),
+                        BasicFields.Text("消息", DialogDefaults.YesNoMessage),
                     ["YesText"] = BasicFields.Text("「Yes」按钮文本", "是"),
                     ["NoText"] = BasicFields.Text("「No」按钮文本", "否"),
                     ["PreferYes"] =

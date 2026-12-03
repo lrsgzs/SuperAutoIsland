@@ -17,10 +17,10 @@ public partial class YesNoDialogRuleSettings : ObservableRecipient
     private double _countdownTime = 5;
 
     [ObservableProperty]
-    private string _header = "做出您的选择...";
+    private string _header = DialogDefaults.YesNoHeader;
 
     [ObservableProperty]
-    private string _message = "您是否同意..";
+    private string _message = DialogDefaults.YesNoMessage;
 
     [ObservableProperty]
     private string _noText = "否";
@@ -37,14 +37,6 @@ public partial class YesNoDialogRuleSettings : ObservableRecipient
 
     [ObservableProperty]
     private string _yesText = "是";
-
-    public YesNoDialogRuleSettings()
-    {
-        if (GlobalConstants.Configs.MainConfig!.Data.EnableEasterEggs)
-        {
-            _message = "确定要接纳「错谬」吗？";
-        }
-    }
 
     [JsonIgnore]
     public bool Showed { get; set; } = false;

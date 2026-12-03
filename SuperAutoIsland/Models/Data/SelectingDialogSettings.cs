@@ -5,10 +5,10 @@ namespace SuperAutoIsland.Models.Data;
 
 public class SelectingDialogSettings
 {
-    public string Header { get; set; } = "ChooseOne...";
-    public string Message { get; set; } = "请选择你的心向之物。";
+    public string Header { get; set; } = DialogDefaults.SelectingHeader;
+    public string Message { get; set; } = DialogDefaults.SelectingMessage;
     public Dictionary<string, string> Items { get; set; } = [];
-    public string Default { get; set; } = "sandrone";
+    public string Default { get; set; } = DialogDefaults.SelectingDefault;
 
     public bool Topmost { get; set; } = false;
     public bool CountdownEnabled { get; set; } = true;
