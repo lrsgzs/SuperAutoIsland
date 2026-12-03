@@ -31,7 +31,7 @@ public class ClassIslandSleepBlock : ActionBlockBase
         return new ActionItem
         {
             Id = "classisland.action.sleep",
-            Settings = new { Value = seconds }
+            Settings = JsonSerializer.SerializeToElement(new { Value = seconds })
         };
     }
 }

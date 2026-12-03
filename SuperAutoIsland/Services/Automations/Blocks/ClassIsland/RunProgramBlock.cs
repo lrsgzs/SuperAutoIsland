@@ -22,14 +22,16 @@ public class ClassIslandRunProgramBlock : ActionBlockBase
 
     public override ActionItem Wrapper(ActionItem actionItem)
     {
-        var settingsJson = JsonSerializer.Serialize(actionItem.Settings);
-        var settings = JsonSerializer.Deserialize<RunActionSettings>(settingsJson)!;
+        var raw = actionItem.Settings is JsonElement json
+            ? json
+            : JsonSerializer.SerializeToElement(actionItem.Settings);
+        var settings = raw.Deserialize<RunActionSettings>() ?? new RunActionSettings();
         settings.RunType = RunActionSettings.RunActionRunType.Application;
 
         return new ActionItem
         {
             Id = "classisland.os.run",
-            Settings = JsonSerializer.Deserialize<object>(JsonSerializer.Serialize(settings))
+            Settings = JsonSerializer.SerializeToElement(settings)
         };
     }
 }
