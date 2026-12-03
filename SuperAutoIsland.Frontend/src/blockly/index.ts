@@ -308,7 +308,7 @@ export const injectBlockly = async (dom: HTMLElement): Promise<EditorHandle> => 
     const workspace = Blockly.inject(dom, {
         toolbox,
         // 缩放按钮由 React 外壳提供（设计稿是右下角三个 40px 圆形按钮）
-        zoom: { controls: false },
+        zoom: { controls: false, pinch: true, wheel: true },
         // 设计稿右下角只有缩放按钮，没有垃圾桶（删除走右键菜单 / 拖回积木栏）
         trashcan: false,
         // 设计稿里没有滚动条，但 Blockly 在 scrollbars=false 时会把 wheel/drag 一起关掉，
