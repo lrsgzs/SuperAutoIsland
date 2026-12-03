@@ -1,3 +1,6 @@
+using SuperAutoIsland.Enums;
+using SuperAutoIsland.Shared;
+
 namespace SuperAutoIsland.Models.Data;
 
 public class SelectingDialogSettings
@@ -9,5 +12,6 @@ public class SelectingDialogSettings
 
     public bool Topmost { get; set; } = false;
     public bool CountdownEnabled { get; set; } = true;
+    public SelectingCountdownMode CountdownMode { get; set; } = SelectingCountdownMode.Enable;
     public double CountdownTime { get; set; } = 5;
 }

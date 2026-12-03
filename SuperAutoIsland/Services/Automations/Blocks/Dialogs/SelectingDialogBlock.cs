@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using ClassIsland.Core;
 using ClassIsland.Core.Icons;
 using FluentAvalonia.UI.Controls;
+using SuperAutoIsland.Enums;
 using SuperAutoIsland.Interface.Metadata;
 using SuperAutoIsland.Interface.Services;
 using SuperAutoIsland.Interface.Services.Automations;
@@ -47,6 +48,9 @@ public class SelectingDialogBlock : DataBlockBase
         it
             .AddField("Topmost", BasicFields.Boolean("置顶？"))
             .AddField("CountdownEnabled", BasicFields.Boolean("启用倒计时？", true))
+            .AddField("CountdownMode", BasicFields.Dropdown("倒计时模式", [
+                ("可交互前倒计时", "0"), ("默认交互倒计时", "1")
+            ], true))
             .AddField("CountdownTime", BasicFields.Number("倒计时时长(s)", 5));
     }
 
@@ -77,6 +81,10 @@ public class SelectingDialogBlock : DataBlockBase
                             .FirstOrDefault(buttons.Last())!;
         var defaultButtonText = defaultButton.Text;
 
+        var defaultKey = string.IsNullOrEmpty(settings.Default) || !settings.Items.ContainsKey(settings.Default)
+                             ? settings.Items.Keys.Last()
+                             : settings.Default;
+
         var dialog = new FATaskDialog
         {
             Title = settings.Header,
@@ -89,14 +97,31 @@ public class SelectingDialogBlock : DataBlockBase
         if (settings.CountdownEnabled)
         {
             var stopwatch = Stopwatch.StartNew();
+            var autoDefault = settings.CountdownMode == SelectingCountdownMode.AutoDefault;
             var completed = false;
-            dialog.Closing += (sender, args) => { args.Cancel = !completed; };
+            var closed = false;
 
-            buttons.ForEach(x => x.IsEnabled = false);
+            dialog.Closing += (sender, args) =>
+            {
+                if (!autoDefault)
+                {
+                    args.Cancel = !completed;
+                }
+
+                if (!args.Cancel)
+                {
+                    closed = true;
+                }
+            };
+
+            if (!autoDefault)
+            {
+                buttons.ForEach(x => x.IsEnabled = false);
+            }
 
             _ = Task.Run(async () =>
             {
-                while (true)
+                while (!closed)
                 {
                     var targetMs = settings.CountdownTime * 1000;
                     var elapsedMs = stopwatch.ElapsedMilliseconds;
@@ -122,8 +147,21 @@ public class SelectingDialogBlock : DataBlockBase
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     completed = true;
-                    buttons.ForEach(x => x.IsEnabled = true);
+
+                    if (closed)
+                    {
+                        return;
+                    }
+
                     defaultButton.Text = defaultButtonText;
+
+                    if (autoDefault)
+                    {
+                        dialog.Hide(defaultKey);
+                        return;
+                    }
+
+                    buttons.ForEach(x => x.IsEnabled = true);
                 });
             });
         }
