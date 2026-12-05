@@ -1,13 +1,15 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SuperAutoIsland.Abstractions;
+using SuperAutoIsland.Attributes;
 
 namespace SuperAutoIsland.Models.Settings;
 
 /// <summary>
 ///     主设置模型
 /// </summary>
-public partial class MainConfigModel : ObservableObject
+public partial class MainConfigModel : RestartAwareObservableObject
 {
     [ObservableProperty]
     private bool _enableEasterEggs;
@@ -21,6 +23,7 @@ public partial class MainConfigModel : ObservableObject
     /// </summary>
     public MainConfigModel()
     {
+        ProfileFeatures.PropertyChanged += OnProfileFeaturesChanged;
         AppSettingsBlocks.PropertyChanged += OnAppSettingsBlocksChanged;
         BlocklyCategories.PropertyChanged += OnBlocklyCategoriesChanged;
     }
@@ -39,21 +42,16 @@ public partial class MainConfigModel : ObservableObject
             OnPropertyChanged();
         }
     } = "21870";
+    [ObservableProperty]
+    [property: RestartRequired]
+    private string _serverPort = "21870";
 
     /// <summary>
     ///     是否启用档案功能
     /// </summary>
-    public bool EnableProfileFeatures
-    {
-        get;
-        set
-        {
-            if (value == field) return;
-            field = value;
-            RestartPropertyChanged?.Invoke(nameof(EnableProfileFeatures));
-            OnPropertyChanged();
-        }
-    } = false;
+    [ObservableProperty]
+    [property: RestartRequired]
+    private bool _enableProfileFeatures;
 
     /// <summary>
     ///     档案功能设置（板块的读写开关）。子功能开关无需重启即可生效。
@@ -74,32 +72,16 @@ public partial class MainConfigModel : ObservableObject
     /// <summary>
     ///     是否启用应用设置积木（实验性功能）。
     /// </summary>
-    public bool EnableAppSettingsBlocks
-    {
-        get;
-        set
-        {
-            if (value == field) return;
-            field = value;
-            RestartPropertyChanged?.Invoke(nameof(EnableAppSettingsBlocks));
-            OnPropertyChanged();
-        }
-    } = false;
+    [ObservableProperty]
+    [property: RestartRequired]
+    private bool _enableAppSettingsBlocks;
 
     /// <summary>
     ///     是否启用「SAI 文件操作」积木（实验性功能）。
     /// </summary>
-    public bool EnableFileBlocks
-    {
-        get;
-        set
-        {
-            if (value == field) return;
-            field = value;
-            RestartPropertyChanged?.Invoke(nameof(EnableFileBlocks));
-            OnPropertyChanged();
-        }
-    } = false;
+    [ObservableProperty]
+    [property: RestartRequired]
+    private bool _enableFileBlocks;
 
     /// <summary>
     ///     应用设置积木设置（要展示的设置项）。子项变化无需重启即可生效。
@@ -119,30 +101,18 @@ public partial class MainConfigModel : ObservableObject
 
     /// <summary>
     ///     是否使用应用内编辑器（实验性功能）。
-    ///     <para>
-    ///         启用后，打开 Blockly 编辑器时会在应用内的独立视图（非模态）中展示前端界面，
-    ///         而不是把编辑器交给系统浏览器。此开关在打开编辑器时读取，无需重启即可生效。
-    ///     </para>
     /// </summary>
     [ObservableProperty]
     private bool _enableInAppBlocklyEditor = false;
 
     /// <summary>
     ///     是否使用应用内 JS 编辑器（实验性功能）。
-    ///     <para>
-    ///         启用后，JavaScript 行动的「打开编辑器」使用应用内的代码编辑器；关闭时改用系统默认程序打开脚本文件。
-    ///         此开关在打开编辑器时读取，无需重启即可生效。
-    ///     </para>
     /// </summary>
     [ObservableProperty]
     private bool _enableInAppJsEditor = false;
 
     /// <summary>
     ///     实际是否使用应用内 JS 编辑器。
-    ///     <para>
-    ///         安卓端没有文件关联，也没有可用的外部编辑器，因此强制启用应用内编辑器
-    ///         （对应的设置项在安卓端会隐藏）。
-    ///     </para>
     /// </summary>
     [JsonIgnore]
     public bool IsInAppJsEditorEnabled => EnableInAppJsEditor || OperatingSystem.IsAndroid();
@@ -165,11 +135,6 @@ public partial class MainConfigModel : ObservableObject
 
     /// <summary>
     ///     脚本 localStorage 的数据（键值都是字符串）。
-    ///     <para>
-    ///         由脚本通过 <c>localStorage</c> 读写（见 <c>ScriptLocalStorageProvider</c>），不展示在设置页面。
-    ///         字典自身的变化不会触发通知，由一次脚本运行结束时调用
-    ///         <see cref="NotifyScriptLocalStorageChanged" /> 落盘。
-    ///     </para>
     /// </summary>
     public Dictionary<string, string> ScriptLocalStorage
     {
@@ -185,15 +150,6 @@ public partial class MainConfigModel : ObservableObject
     {
         OnPropertyChanged(nameof(ScriptLocalStorage));
     }
-
-    /// <summary>
-    ///     需要重启的类型修改时触发的事件。参数为发生变化的属性名。
-    ///     <para>
-    ///         设置项分散在多个设置页面，因此带上属性名，便于各页面只响应自己展示的设置项，
-    ///         避免同一个开关触发多次重启提示。
-    ///     </para>
-    /// </summary>
-    public event Action<string>? RestartPropertyChanged;
 
     /// <summary>
     ///     档案功能子开关变化时保存配置（不请求重启）。
