@@ -35,6 +35,7 @@ public class SaiServer
 
         _listener = new HttpListener();
         _listener.Prefixes.Add(Url);
+        _listener.Prefixes.Add($"http://127.0.0.1:{port}/");
         _listener.Start();
 
         _logger.Info("已启动 SaiServer");

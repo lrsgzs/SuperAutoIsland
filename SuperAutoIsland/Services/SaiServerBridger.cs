@@ -18,7 +18,8 @@ public class SaiServerBridger : ISaiServer
     /// </summary>
     public SaiServerBridger()
     {
-        _instance = new SaiServer(GlobalConstants.Configs.MainConfig!.Data.ServerPort);
+        var config = GlobalConstants.Configs.MainConfig!.Data;
+        _instance = new SaiServer(config.ServerPort);
         _logger.Info($"服务器地址：{_instance.Url}");
         _ = _instance.Serve();
 
