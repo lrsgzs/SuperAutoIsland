@@ -5,8 +5,6 @@ namespace SuperAutoIsland.Interface.Services;
 
 public class BlocksRegister(string categoryName)
 {
-    private readonly string _categoryName = categoryName;
-
     public BlocksRegister() : this(string.Empty) { }
 
     public List<BlockMetadata> Items { get; } = [];
@@ -20,9 +18,9 @@ public class BlocksRegister(string categoryName)
 
         block.Tooltip = block.Kind switch
         {
-            BlockKind.Action => $"(行动) {_categoryName}\n{block.Id}",
-            BlockKind.Rule   => $"(规则) {_categoryName}\n{block.Id} => Boolean",
-            BlockKind.Data   => $"(数据) {_categoryName}\n{block.Id} => {block.DataOutput}",
+            BlockKind.Action => $"(行动) {categoryName}\n{block.Id}",
+            BlockKind.Rule   => $"(规则) {categoryName}\n{block.Id} => Boolean",
+            BlockKind.Data   => $"(数据) {categoryName}\n{block.Id} => {block.DataOutput}",
             _                => string.Empty
         };
 
@@ -48,6 +46,7 @@ public class BlocksRegister(string categoryName)
             Name = block.Name,
             Icon = block.Icon,
             Tooltip = block.Tooltip,
+            Description = block.Description,
             Fields = fieldsRegister.Fields,
             InlineBlock = block.InlineBlock,
             InlineField = block.InlineField,

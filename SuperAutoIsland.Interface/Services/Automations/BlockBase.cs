@@ -8,14 +8,44 @@ namespace SuperAutoIsland.Interface.Services.Automations;
 /// </summary>
 public abstract class BlockBase
 {
+    /// <summary>
+    /// 积木种类
+    /// </summary>
     public virtual BlockKind Kind => BlockKind.Label;
 
+    /// <summary>
+    /// 积木 id
+    /// </summary>
     public abstract string Id { get; }
+    
+    /// <summary>
+    /// 积木名称
+    /// </summary>
     public abstract string Name { get; }
+    
+    /// <summary>
+    /// 积木图标。(GlyphName, Glyph)
+    /// </summary>
     public virtual (string, string) Icon => ("操作", FluentIcons.SettingsRegular);
+    
+    /// <summary>
+    /// 积木工具提示（Blockly 可见）
+    /// </summary>
     public virtual string Tooltip => string.Empty;
+    
+    /// <summary>
+    /// 积木描述（仅在 js 文档--future 和 mcp 可见，用于提醒如何正确传入参数）
+    /// </summary>
+    public virtual string Description => string.Empty;
 
+    /// <summary>
+    /// 内联显示积木 shadow block 参数？
+    /// </summary>
     public virtual bool InlineBlock => false;
+    
+    /// <summary>
+    /// 内联显示积木字段？
+    /// </summary>
     public virtual bool InlineField => false;
 
     /// <summary>
@@ -28,5 +58,9 @@ public abstract class BlockBase
     /// </remarks>
     public virtual string DataOutput => "String";
 
+    /// <summary>
+    /// 字段获取方法
+    /// </summary>
+    /// <param name="it">字段注册器</param>
     public virtual void GetFields(FieldsRegister it) { }
 }

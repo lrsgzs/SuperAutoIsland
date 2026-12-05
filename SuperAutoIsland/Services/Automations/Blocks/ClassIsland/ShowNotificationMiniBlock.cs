@@ -16,6 +16,10 @@ public class ClassIslandShowNotificationMiniBlock : ActionBlockBase
     public override string Name => "显示提醒";
     public override (string, string) Icon => ("提醒", "\uE02B");
 
+    public override string Description =>
+        "按照 ClassIsland 设计，应把信息重点摘要放在 Mask（简短信息直接使用 Mask），较长内容再放 Content。" +
+        "图标字符串请使用 DevPortal 获取，或者直接不填。";
+
     public override void GetFields(FieldsRegister it)
     {
         it

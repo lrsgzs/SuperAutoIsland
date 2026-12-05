@@ -334,6 +334,8 @@ public class ClassIslandCategoryProvider : ICategoryProvider
                 Kind = BlockKind.Action,
                 Name = "显示提醒",
                 Icon = ("提醒", "\uE02B"),
+                Description = "按照 ClassIsland 设计，应把信息重点摘要放在 Mask（简短信息直接使用 Mask），" +
+                              "较长内容再放 Content。图标字符串请使用 DevPortal 获取，或者直接不填。",
                 Fields = new Dictionary<string, Field>
                 {
                     ["label1"] = BasicFields.Dummy("内容设置:"),
