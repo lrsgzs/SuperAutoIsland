@@ -184,11 +184,29 @@ public static class TypeSchema
                 }
             }
 
+            if (IsMvvmNoise(property))
+            {
+                // 典型例子是 ObservableRecipient.IsActive：CommunityToolkit.Mvvm 的 UI 状态字段，
+                // 会跟着设置一起被序列化，但对自动化逻辑毫无意义，没必要让 agent 去琢磨它。
+                propertyNode["ignored"] = true;
+                propertyNode["note"] = "MVVM 框架（CommunityToolkit.Mvvm）自带的 UI 状态字段，是垃圾内容：不需要思考它的含义，也不要传它。";
+            }
+
             properties[property.Name] = propertyNode;
             if (properties.Count >= MaxProperties) break;
         }
 
         return properties;
+    }
+
+    /// <summary>
+    ///     该属性是不是从 MVVM 框架基类（CommunityToolkit.Mvvm）继承下来的 UI 状态字段。
+    ///     设置类普遍继承 <c>ObservableRecipient</c>，于是 <c>IsActive</c> 这类属性会混进设置 schema。
+    /// </summary>
+    private static bool IsMvvmNoise(PropertyInfo property)
+    {
+        return property.DeclaringType?.Namespace is { } ns
+               && ns.StartsWith("CommunityToolkit.Mvvm", StringComparison.Ordinal);
     }
 
     /// <summary>

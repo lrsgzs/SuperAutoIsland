@@ -8,6 +8,7 @@ using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using SuperAutoIsland.Enums;
+using SuperAutoIsland.Interface.Metadata;
 using SuperAutoIsland.Interface.Services.Automations;
 using SuperAutoIsland.Models;
 using SuperAutoIsland.Shared;
@@ -47,7 +48,9 @@ public static class McpTools
 
         yield return new McpTool(
             "sai_list_elements",
-            "列出自动化元素。kind 取 action（行动）、trigger（触发器）、rule（规则）、block（SAI 积木）。可用 query 按 id/名称做不区分大小写的过滤。",
+            "列出自动化元素。kind 取 action（行动）、trigger（触发器）、rule（规则）、block（SAI 积木）。可用 query 按 id/名称做不区分大小写的过滤。" +
+            "这些元素都是插件在代码里注册的零件（行动/触发器用特性 + DI 注册，规则进注册表），不是用户创建的对象；用户在 ClassIsland 自动化编辑界面里编辑的是「工作流」（规则集：触发器 + 条件 + 行动项的组合），本服务器只负责查询/单跑零件，不读写用户的工作流。" +
+            "选能力时优先列 block：SAI 积木封装了 ClassIsland 的行动/规则/数据，带 description；block 里没有时再列 action/rule。kind=trigger 只是供用户选择要挂到自动化上的触发器，不修改 ClassIsland 的自动化档案。",
             Schema(new JsonObject
             {
                 ["kind"] = Prop("string", "元素类型", Choices("action", "trigger", "rule", "block")),
@@ -64,10 +67,15 @@ public static class McpTools
 
         yield return new McpTool(
             "sai_element_info",
-            "查看一个自动化元素的设置 schema（属性名、类型、默认值、枚举取值、集合元素类型）。先 list 再 info，然后用 sai_run_action 传同名字段验证。设置 JSON 的属性名必须与 schema 中的 C# 属性名完全一致（通常是 PascalCase）。",
+            "查看一个自动化元素的设置 schema（属性名、类型、默认值、枚举取值、集合元素类型）；kind=block 时返回 SAI 积木的字段定义（输入名、类型、check、shadow 块类型、默认选项）以及 blockKind/tooltip/description/dataOutput。" +
+            "注意：被查的行动/触发器/规则都是插件在代码里注册的零件，不是用户创建的对象；用户在 ClassIsland 自动化编辑界面里编辑的是「工作流」（规则集：触发器 + 条件 + 行动项的组合），元素 schema 描述的是这个零件的参数，不是某个用户配置实例。" +
+            "优先用 kind=\"block\"：SAI 积木封装了 ClassIsland 的行动/规则/数据，block.description 就是给 agent 看的用法说明，block.fields 里的键就是 sai_get_data / callAction / getRuleState 里 settings 的字段名；block 里找不到对应能力时，再用 kind=\"action\"（或 \"rule\"）查 ClassIsland 原生元素。" +
+            "行动/触发器/规则：先 list 再 info，然后用 sai_run_action 传同名字段验证，设置 JSON 的属性名必须与 schema 中的 C# 属性名完全一致（通常是 PascalCase）。" +
+            "sai_run_action 既可以传 ClassIsland 的行动 id，也可以传 blockKind=Action 的积木 id（积木会经 Wrapper 转换到真实行动）。" +
+            "kind=\"trigger\" 只用于查触发器信息、让用户选择要挂到自动化上的触发器；本服务器不实现 ClassIsland 自动化档案的修改（不改规则集、不增删触发器/行动项）。",
             Schema(new JsonObject
             {
-                ["kind"] = Prop("string", "元素类型", Choices("action", "trigger", "rule")),
+                ["kind"] = Prop("string", "元素类型", Choices("action", "trigger", "rule", "block")),
                 ["id"] = Prop("string", "元素 id，如 classisland.app.quit")
             }, "kind", "id"),
             async (args, ct) =>
@@ -80,8 +88,10 @@ public static class McpTools
         yield return new McpTool(
             "sai_run_js",
             "在 ClassIsland 的 Jint 运行时里执行一段 JavaScript。" +
-            "代码会被自动包进 (async () => { ... })() 并等待它结束，所以可以直接用 await；脚本的完成值放在返回值的 result 字段。" +
-            "注意：自动包装只发生在本工具里。同一段代码若要保存成 SAI 的 JavaScript 项目（项目保存的是原文，运行时不会替你包装），必须自己包成 (async () => { ... })() 才能用顶层 await 或 return，否则会报 \"await is only valid in async functions and the top level bodies of modules\"。" +
+            "执行策略：先按原文直接执行，所以可以直接写顶层 await 和 return（脚本模式不支持时运行时会自动回退到 async IIFE 包装）；" +
+            "脚本结束时会等待异步工作完成——若最后一条语句是 Promise（例如你自己写的 (async () => { ... })()），同样会等它 settle。" +
+            "脚本的完成值（return 的值或最后一条表达式的值）放在返回值的 result 字段。" +
+            "保存成 SAI 的 JavaScript 项目后行为一致：项目存的也是原文，运行时同样先原文再回退包装，不需要自己再包 async IIFE。" +
             "可用全局对象：logger（logger.info/warn/error/debug）、callAction(id, data) 运行行动、getRuleState(id, data) 判断规则、getData(id, data) 取数据积木结果（三者都返回 Promise）；" +
             "同时开放 console、fetch、localStorage 等 Web API（IndexedDb 除外）。" +
             "console.* 与 logger.* 的输出都会进 logs（本次只回前 200 条，logCount 是总数）；更多日志用 sai_get_logs(runId, offset, limit) 按页拉取。" +
@@ -169,7 +179,8 @@ public static class McpTools
         yield return new McpTool(
             "sai_save_javascript_project",
             "把一段 JavaScript 保存成 SAI 的 JavaScript 项目（ClassIsland 的「运行 JavaScript」行动可以选它，也能用 sai_run_project 直接跑）。" +
-            "不传 id 时新建项目（需要 name），传 id 时覆盖已有项目。项目保存的是原文、运行时不会替你包 async IIFE；要用顶层 await 或 return 就自己包成 (async () => { ... })()。",
+            "不传 id 时新建项目（需要 name），传 id 时覆盖已有项目。项目保存的是原文，运行策略与 sai_run_js 相同（可直接用顶层 await / return）；要改已保存的代码可以先用 sai_get_project_code 读回来。" +
+            "保存不会自动格式化代码：想整理排版可以先 sai_format_js(code=...) 拿格式化结果再保存，或保存后用 sai_format_js(id=...) 原地格式化。",
             Schema(new JsonObject
             {
                 ["name"] = Prop("string", "项目名称；新建时必填，覆盖已有项目时忽略"),
@@ -186,7 +197,8 @@ public static class McpTools
 
         yield return new McpTool(
             "sai_run_project",
-            "运行 SAI 里已保存的项目（JavaScript 行动或 Blockly 行动），返回运行日志与结果。用的是保存时的代码；日志同样可以用 sai_get_logs(runId, offset, limit) 翻页。",
+            "运行 SAI 里已保存的项目（JavaScript 行动或 Blockly 行动），返回运行日志与结果（脚本的完成值在 result 字段，没有值时省略）。" +
+            "执行策略与 sai_run_js 相同：会等待脚本自己的异步工作，elapsedMs 反映真实耗时。用的是保存时的代码；日志同样可以用 sai_get_logs(runId, offset, limit) 翻页。",
             Schema(new JsonObject
             {
                 ["id"] = Prop("string", "项目 Guid（见 sai_list_projects）"),
@@ -197,6 +209,38 @@ public static class McpTools
                 var projectId = args?["id"]?.GetValue<string>() ?? throw new McpToolException("缺少 id");
                 var timeout = Math.Clamp(args?["timeoutMs"]?.GetValue<int>() ?? 30000, 1000, 120000);
                 return await RunProjectAsync(context, projectId, timeout, ct);
+            });
+
+        yield return new McpTool(
+            "sai_get_project_code",
+            "读回已保存项目的代码（JavaScript 项目是 .js 原文；Blockly 项目是前端生成的 .js），不需要访问文件系统。" +
+            "配合 sai_save_javascript_project(id=...) 可以做「读出来 → 改一处 → 写回去」。Blockly 项目的真身是 workspace.json，这里给的是它生成的代码，写回去不会改 Blocks 结构。",
+            Schema(new JsonObject
+            {
+                ["id"] = Prop("string", "项目 Guid（见 sai_list_projects）")
+            }, "id"),
+            (args, _) =>
+            {
+                var projectId = args?["id"]?.GetValue<string>() ?? throw new McpToolException("缺少 id");
+                return Task.FromResult(GetProjectCode(projectId));
+            });
+
+        yield return new McpTool(
+            "sai_format_js",
+            "用 prettier 格式化 JavaScript，供保存成项目前整理代码。风格固定为 semi、singleQuote、trailingComma=all、parser=babel、80 列（与插件前端生成 Blockly 代码时一致）。" +
+            "两种用法，code 与 id 二选一：传 code 只返回格式化后的文本（不落盘，写不写回由你自己决定）；传 id 会把该 JavaScript 项目的脚本原地格式化并写回文件。" +
+            "格式化完全可选，SAI 运行未格式化的代码没有任何问题，只在你想让代码更好读时才用。" +
+            "格式化失败（语法错误、函数外的 return 等 prettier 解析不了的结构）会返回 prettier 的原始报错和行列位置，脚本内容不会被改动。",
+            Schema(new JsonObject
+            {
+                ["code"] = Prop("string", "要格式化的脚本文本；只返回结果，不写文件"),
+                ["id"] = Prop("string", "要原地格式化的已保存 JavaScript 项目 Guid（见 sai_list_projects）")
+            }),
+            async (args, _) =>
+            {
+                var code = args?["code"]?.GetValue<string>();
+                var projectId = args?["id"]?.GetValue<string>();
+                return await FormatJavaScriptAsync(code, projectId);
             });
 
         yield return new McpTool(
@@ -225,7 +269,13 @@ public static class McpTools
         var result = new JsonObject
         {
             ["plugin"] = SafeDisplayVersion(),
+            ["ports"] = new JsonObject
+            {
+                ["sai_frontend"] = port,
+                ["mcp"] = mcpPort
+            },
             ["serverUrl"] = $"http://localhost:{port}/",
+            ["portNote"] = "serverUrl / ports.sai_frontend 是 SAI 前端的 WebSocket 端口，mcpEndpoint / ports.mcp 是 MCP 端口，两者独立，别混用。",
             ["mcpEnabled"] = mcpEnabled,
             ["mcpRunning"] = live?.Running ?? false,
             ["mcpPort"] = mcpPort,
@@ -337,6 +387,12 @@ public static class McpTools
             ["items"] = items
         };
 
+        if (kind != "block")
+        {
+            result["note"] =
+                "列表里的每一项都是插件在代码里注册的零件，不是用户创建的对象；用户在 ClassIsland 自动化编辑界面里编辑的是把这些零件组合起来的「工作流」（规则集：触发器 + 条件 + 行动项），本服务器不读写工作流。";
+        }
+
         return Task.FromResult(Json(result));
     }
 
@@ -346,6 +402,13 @@ public static class McpTools
         var cacheKey = kind + ":" + id;
         if (ElementInfoCache.TryGetValue(cacheKey, out var cached))
             return Json((JsonObject)cached.DeepClone());
+
+        if (kind == "block")
+        {
+            var blockInfo = DescribeBlock(id);
+            ElementInfoCache[cacheKey] = (JsonObject)blockInfo.DeepClone();
+            return Json(blockInfo);
+        }
 
         Type? settingsType;
         string name;
@@ -383,7 +446,7 @@ public static class McpTools
             }
 
             default:
-                throw new McpToolException($"kind 只能是 action/trigger/rule，而不是 {kind}");
+                throw new McpToolException($"kind 只能是 action/trigger/rule/block，而不是 {kind}");
         }
 
         var kindName = kind switch
@@ -402,6 +465,16 @@ public static class McpTools
             ["settingsType"] = settingsType?.FullName
         };
 
+        result["origin"] =
+            $"代码注册：这个{kindName}是插件在代码里注册的零件（不是用户创建的对象），settings 就是注册时声明的设置类型；" +
+            "用户在 ClassIsland 自动化编辑界面里编辑的是「工作流」（规则集：触发器 + 条件 + 行动项的组合），本服务器只查/单跑零件，不读写工作流。";
+
+        if (kind == "trigger")
+        {
+            result["purpose"] =
+                "触发器信息供用户选择要挂到自动化上的触发器；本服务器不修改 ClassIsland 的自动化档案（规则集、触发器/行动项配置）。";
+        }
+
         if (settingsType is not null)
         {
             result["schema"] = TypeSchema.Describe(settingsType);
@@ -416,6 +489,110 @@ public static class McpTools
 
         ElementInfoCache[cacheKey] = (JsonObject)result.DeepClone();
         return Json(result);
+    }
+
+    /// <summary>
+    ///     积木的字段定义：Blockly 输入名、输入类型、类型检查、shadow 块类型、默认选项。
+    /// </summary>
+    private static JsonObject DescribeBlock(string id)
+    {
+        // 字段定义只存在于分类里的 BlockMetadata，SaiBlocksRegistry.Blocks 里是运行实例（没有 Fields）
+        var metadata = SaiBlocksRegistry.Categories.Values
+            .SelectMany(category => category.Blocks)
+            .FirstOrDefault(block => block.Id == id);
+
+        if (metadata is null)
+        {
+            if (!SaiBlocksRegistry.Blocks.TryGetValue(id, out var runtime))
+                throw new McpToolException($"找不到积木 {id}。先用 sai_list_elements(kind=\"block\") 查 id，再查字段。");
+
+            // 只注册了运行实例、没有元数据的积木：给出能拿到的信息，字段标记为未知
+            return new JsonObject
+            {
+                ["kind"] = "block",
+                ["id"] = runtime.Id,
+                ["name"] = runtime.Name,
+                ["blockKind"] = runtime.Kind.ToString(),
+                ["tooltip"] = runtime.Tooltip,
+                ["description"] = runtime.Description,
+                ["fieldCount"] = 0,
+                ["fields"] = new JsonArray(),
+                ["note"] = "该积木只注册了运行实例，没有导出字段定义；settings 需要参考 tooltip 或源码。"
+            };
+        }
+
+        var result = new JsonObject
+        {
+            ["kind"] = "block",
+            ["id"] = metadata.Id,
+            ["name"] = metadata.Name,
+            ["blockKind"] = metadata.Kind.ToString(),
+            ["tooltip"] = metadata.Tooltip,
+            ["description"] = metadata.Description,
+            ["inlineBlock"] = metadata.InlineBlock,
+            ["inlineField"] = metadata.InlineField
+        };
+
+        switch (metadata.Kind)
+        {
+            case BlockKind.Data:
+                result["dataOutput"] = metadata.DataOutput;
+                result["note"] = "数据积木：用 sai_get_data(id, settings) 取值；fields 里的键就是 settings 的字段名。";
+                break;
+            case BlockKind.Action:
+                result["note"] = "行动积木：callAction / sai_run_action 可以直接传这个积木 id（运行前会经 Wrapper 转换到真实行动），" +
+                                 "fields 里的键就是 settings 的字段名；也可以用对应的 ClassIsland 行动 id + 该行动的 settings（见 kind=\"action\"）。";
+                break;
+        }
+
+        var fields = new JsonArray();
+        var settingsKeys = new JsonArray();
+        foreach (var (key, field) in metadata.Fields)
+        {
+            // AddDummy 生成的分组标签（key 形如 dummy_xxxxxxxx）只是 Blockly 的排版，不是 settings 字段
+            var isPlaceholder = field.Type == "input_dummy";
+            var item = new JsonObject
+            {
+                ["name"] = string.IsNullOrEmpty(field.Name) ? key : field.Name,
+                ["key"] = key,
+                ["type"] = field.Type
+            };
+
+            if (isPlaceholder)
+                item["isPlaceholder"] = true;
+            else
+                settingsKeys.Add(key);
+
+            if (field is InputField input)
+            {
+                item["check"] = input.Check;
+                item["shadowBlockType"] = input.ShadowBlockType;
+            }
+
+            if (field.Options.Count > 0)
+            {
+                var options = new JsonObject();
+                foreach (var (optionKey, value) in field.Options)
+                    options[optionKey] = ToJsonNode(value);
+                item["options"] = options;
+            }
+
+            fields.Add(item);
+        }
+
+        result["fieldCount"] = fields.Count;
+        result["settingsKeys"] = settingsKeys;
+        result["fields"] = fields;
+
+        if (settingsKeys.Count != fields.Count)
+        {
+            const string hint = "fields 里 isPlaceholder=true（type=input_dummy、key 以 dummy_ 开头）的条目是 Blockly 分组标签，" +
+                                "不要放进 settings；settings 只传 settingsKeys 里的键。";
+            var existing = result["note"]?.GetValue<string>();
+            result["note"] = string.IsNullOrEmpty(existing) ? hint : existing + " " + hint;
+        }
+
+        return result;
     }
 
     private static async Task<Type?> ResolveActionSettingsTypeAsync(string id, CancellationToken ct)
@@ -458,17 +635,15 @@ public static class McpTools
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(outerToken);
         cts.CancelAfter(timeoutMs);
 
-        // Jint 的 EvaluateAsync 会等到顶层 Promise resolve，所以把代码包进 async IIFE 就能顶层用 await，
-        // 也能让 setTimeout/fetch 这类异步工作跑完；否则脚本一返回就收尾，异步回调里的日志全丢。
-        var script = WrapForAwait(code);
-
+        // 包装策略在 BlocklyRunner 里统一处理（原文优先、解析失败再回退 async IIFE）：
+        // 这里不能再包一层，否则脚本自带的 IIFE 会变成被丢弃的表达式语句，异步日志与返回值都拿不到。
         try
         {
             object? returnValue;
             await RunLock.WaitAsync(cts.Token);
             try
             {
-                returnValue = await context.BlocklyRunner.RunJavaScript(script, cts.Token,
+                returnValue = await context.BlocklyRunner.RunJavaScript(code, cts.Token,
                     (level, message) => run.Add(level, message, stopwatch.ElapsedMilliseconds));
             }
             finally
@@ -514,14 +689,6 @@ public static class McpTools
             AppendLogPage(result, run);
             return Json(result);
         }
-    }
-
-    /// <summary>
-    ///     把用户脚本包成 async IIFE，让顶层 await 可用，并让宿主等到整个异步链结束。
-    /// </summary>
-    private static string WrapForAwait(string code)
-    {
-        return "(async () => {\n" + code + "\n})()";
     }
 
     private static JsonNode? ToJsonNode(object? value)
@@ -579,10 +746,14 @@ public static class McpTools
 
     private static async Task<McpToolResult> RunActionAsync(McpToolContext context, string id, JsonObject settings)
     {
-        if (!IActionService.ActionInfos.ContainsKey(id))
+        // SaiBlockRunner.RunAction 既接受 ClassIsland 原生的行动 id，也接受 SAI 行动积木的 id
+        // （积木会在运行前经 ActionBlockBase.Wrapper 转换到真实行动），两边的 id 并不重合，校验要同时认。
+        if (!IActionService.ActionInfos.ContainsKey(id)
+            && SaiBlocksRegistry.Blocks.GetValueOrDefault(id) is not ActionBlockBase)
         {
             throw new McpToolException(
-                $"找不到行动 {id}。先用 sai_list_elements(kind=\"action\") 确认 id，再用 sai_element_info 看设置字段。");
+                $"找不到行动 {id}。先用 sai_list_elements(kind=\"action\") 确认行动 id（kind=\"block\" 且 blockKind=Action 的是积木 id），" +
+                "再用 sai_element_info 看设置字段。");
         }
 
         var stopwatch = Stopwatch.StartNew();
@@ -790,6 +961,149 @@ public static class McpTools
         });
     }
 
+    private static McpToolResult GetProjectCode(string idText)
+    {
+        if (!Guid.TryParse(idText, out var id))
+            throw new McpToolException($"id 不是合法的 Guid：{idText}");
+
+        var project = GlobalConstants.Configs.ProjectConfig?.Data.Projects?.FirstOrDefault(p => p.Id == id)
+                      ?? throw new McpToolException($"找不到项目 {idText}。先用 sai_list_projects 确认 id。");
+
+        string code;
+        string path;
+
+        switch (project.Type)
+        {
+            case ProjectsType.JavaScriptAction:
+                code = ProjectsConfigManager.LoadJavaScriptProjectJs(project);
+                path = ProjectsConfigManager.GetJavaScriptProjectScriptPath(project);
+                break;
+            case ProjectsType.BlocklyAction:
+                code = ProjectsConfigManager.LoadBlocklyProjectJs(project);
+                path = ProjectsConfigManager.GetBlocklyProjectJsPath(project);
+                break;
+            default:
+                throw new McpToolException(
+                    $"项目 {project.Name} 的类型是 {ProjectTypeName(project.Type)}，没有可读的脚本代码（只有 JavaScript / Blockly 行动项目有）。");
+        }
+
+        var result = new JsonObject
+        {
+            ["id"] = project.Id.ToString(),
+            ["name"] = project.Name,
+            ["type"] = ProjectTypeName(project.Type),
+            ["path"] = path,
+            ["chars"] = code.Length,
+            ["code"] = code
+        };
+
+        if (project.Type is ProjectsType.JavaScriptAction) result["jsId"] = project.JsId;
+        if (project.Type is ProjectsType.BlocklyAction)
+        {
+            result["note"] = "Blockly 项目保存的是 workspace.json，这里是前端由积木生成的 .js；改这段文字不会改积木结构。";
+        }
+
+        return Json(result);
+    }
+
+    /// <summary>
+    ///     prettier 格式化器。只缓存三个 bundle 的文本；每次格式化仍然新建 Jint Engine（见 <see cref="PrettierFormatter" />）。
+    /// </summary>
+    private static readonly Lazy<PrettierFormatter> Formatter = new(() => new PrettierFormatter(
+        Path.Combine(GlobalConstants.PluginFolder!, "Assets", "wwwroot", "prettier")));
+
+    /// <summary>
+    ///     格式化 JavaScript：传 code 只返回结果，传 id 则原地写回项目脚本。
+    /// </summary>
+    /// <param name="code">要格式化的代码文本</param>
+    /// <param name="idText">已保存项目的 Guid</param>
+    /// <exception cref="McpToolException">参数不合法、项目不存在、或 prettier 报错时抛出（脚本不会被改动）</exception>
+    private static async Task<McpToolResult> FormatJavaScriptAsync(string? code, string? idText)
+    {
+        var hasCode = !string.IsNullOrEmpty(code);
+        var hasId = !string.IsNullOrWhiteSpace(idText);
+        if (hasCode == hasId)
+            throw new McpToolException(
+                "code 和 id 必须二选一：code 是要格式化的脚本文本（不落盘），id 是要原地格式化的已保存 JavaScript 项目。");
+
+        Project? project = null;
+        string source;
+
+        if (hasCode)
+        {
+            source = code!;
+        }
+        else
+        {
+            if (!Guid.TryParse(idText, out var id)) throw new McpToolException($"id 不是合法的 Guid：{idText}");
+
+            project = GlobalConstants.Configs.ProjectConfig?.Data.Projects?.FirstOrDefault(p => p.Id == id)
+                      ?? throw new McpToolException($"找不到项目 {idText}。先用 sai_list_projects 确认 id。");
+
+            if (project.Type is not ProjectsType.JavaScriptAction)
+                throw new McpToolException(
+                    $"项目 {project.Name} 的类型是 {ProjectTypeName(project.Type)}，只有 JavaScript 行动项目的脚本能格式化" +
+                    "（Blockly 项目的代码是前端由积木生成的，格式化它没有意义）。");
+
+            source = ProjectsConfigManager.LoadJavaScriptProjectJs(project);
+        }
+
+        var stopwatch = Stopwatch.StartNew();
+        string formatted;
+        try
+        {
+            formatted = await Formatter.Value.FormatAsync(source);
+        }
+        catch (FormatException e)
+        {
+            // 让 agent 看见 prettier 的原始报错（消息里带行列和出错处的代码片段），并说明可以跳过格式化
+            throw new McpToolException(
+                $"格式化失败，脚本没有改动。prettier 报错：{e.Message}。" +
+                "格式化是可选的：SAI 能正常运行未格式化的代码，跳过它即可；若要格式化，需要先把 prettier 解析不了的结构改掉" +
+                "（例如函数外的 return、顶层 await 之外的非法语法）。");
+        }
+
+        var changed = !string.Equals(formatted, source, StringComparison.Ordinal);
+        var result = new JsonObject
+        {
+            ["ok"] = true,
+            ["changed"] = changed,
+            ["charsBefore"] = source.Length,
+            ["charsAfter"] = formatted.Length,
+            ["elapsedMs"] = stopwatch.ElapsedMilliseconds
+        };
+
+        if (project is null)
+        {
+            // code 模式：只回结果，写不写回由 agent 决定
+            result["code"] = formatted;
+            return Json(result);
+        }
+
+        result["id"] = project.Id.ToString();
+        result["name"] = project.Name;
+        result["path"] = ProjectsConfigManager.GetJavaScriptProjectScriptPath(project);
+
+        if (!changed)
+        {
+            result["written"] = false;
+            result["note"] = "脚本已经是 prettier 格式，没有改动。";
+            return Json(result);
+        }
+
+        try
+        {
+            ProjectsConfigManager.SaveJavaScriptProject(project, formatted);
+        }
+        catch (Exception e)
+        {
+            throw new McpToolException($"格式化完成但写回项目失败：{e.Message}");
+        }
+
+        result["written"] = true;
+        return Json(result);
+    }
+
     private static async Task<McpToolResult> RunProjectAsync(McpToolContext context, string idText, int timeoutMs,
                                                              CancellationToken outerToken)
     {
@@ -811,16 +1125,16 @@ public static class McpTools
 
         try
         {
+            object? returnValue;
             await RunLock.WaitAsync(cts.Token);
             try
             {
                 void Sink(string level, string message) =>
                     run.Add(level, message, stopwatch.ElapsedMilliseconds);
 
-                if (project.Type is ProjectsType.JavaScriptAction)
-                    await context.BlocklyRunner.RunJavaScriptProject(project, cts.Token, Sink);
-                else
-                    await context.BlocklyRunner.RunBlocklyProject(project, cts.Token, Sink);
+                returnValue = project.Type is ProjectsType.JavaScriptAction
+                                   ? await context.BlocklyRunner.RunJavaScriptProject(project, cts.Token, Sink)
+                                   : await context.BlocklyRunner.RunBlocklyProject(project, cts.Token, Sink);
             }
             finally
             {
@@ -837,6 +1151,7 @@ public static class McpTools
                 ["elapsedMs"] = stopwatch.ElapsedMilliseconds
             };
             AppendLogPage(result, run);
+            if (returnValue is not null) result["result"] = ToJsonNode(returnValue);
             return Json(result);
         }
         catch (Exception) when (cts.IsCancellationRequested && !outerToken.IsCancellationRequested)

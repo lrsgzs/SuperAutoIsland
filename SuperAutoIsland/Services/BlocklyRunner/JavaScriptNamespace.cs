@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using ClassIsland.Shared;
 using SuperAutoIsland.Shared.Logger;
@@ -56,13 +57,15 @@ public class JavaScriptNamespace
     /// </summary>
     /// <param name="id">行动 id</param>
     /// <param name="data">行动 settings</param>
-    /// <returns>Promise</returns>
+    /// <returns>Promise&lt;object&gt;，完成后给出 <c>{ ok, id, elapsedMs }</c>；行动本身失败时 Promise 被拒绝</returns>
     public async Task<object?> CallAction(string id, object data)
     {
         _logger.BaseLog("TRACE", "收到 CallAction");
+        var stopwatch = Stopwatch.StartNew();
         await _callAction(id, data);
-        // 返回 null，让 Jint 把 Promise 解析成 undefined；否则非泛型 Task 会被解析成内部的 VoidTaskResult 结构体
-        return null;
+        // 返回一个普通对象（不是 null）：脚本能确认行动已跑完。用匿名类型是因为 Jint 会把公开属性映射成 JS 属性，
+        // 而非泛型 Task 直接 return 会被解析成内部的 VoidTaskResult 结构体（见 GetData 的同类问题）。
+        return new { ok = true, id, elapsedMs = stopwatch.ElapsedMilliseconds };
     }
 
     /// <summary>

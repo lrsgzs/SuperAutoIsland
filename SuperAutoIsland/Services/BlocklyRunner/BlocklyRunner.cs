@@ -1,3 +1,4 @@
+using Acornima.Ast;
 using Jint;
 using Jint.Native;
 using Jint.WebApi;
@@ -78,7 +79,11 @@ public class BlocklyRunner
             using var engine = CreateEngine(cancellationToken, logSink, localStorage);
             try
             {
-                var value = await engine.EvaluateAsync(script, "main.js", cancellationToken);
+                // 先按原文（脚本模式）解析执行：最后一条语句若是 Promise（例如脚本自己包了一层 async IIFE），
+                // Jint 会等它完成并把它作为完成值——包装一层 async 函数反而会吞掉它，造成「3ms 就成功、日志全丢」。
+                // 顶层 await / return 在脚本模式下是语法错误，解析失败再回退到 async IIFE 包装。
+                var prepared = PrepareForEvaluation(script);
+                var value = await engine.EvaluateAsync(prepared, cancellationToken);
                 returnValue = ToReturnValue(value);
             }
             finally
@@ -108,21 +113,49 @@ public class BlocklyRunner
     }
 
     /// <summary>
+    ///     解析脚本：先按原文解析，语法不支持顶层 await / return 时回退成 async IIFE 包装。
+    /// </summary>
+    /// <remarks>
+    ///     解析不执行代码，所以失败重试没有副作用（不会跑两遍）。优先原文执行还有一个好处：脚本最后一条语句是
+    ///     Promise 时它就是这个脚本的完成值，Jint 会等待并把它交给宿主，脚本自带的 IIFE 因此不需要再手动 return。
+    /// </remarks>
+    private static Prepared<Script> PrepareForEvaluation(string script)
+    {
+        try
+        {
+            return Engine.PrepareScript(script, "main.js");
+        }
+        catch (ScriptPreparationException)
+        {
+            return Engine.PrepareScript(WrapIntoAsyncFunction(script), "main.js");
+        }
+    }
+
+    /// <summary>
+    ///     把脚本包成 <c>(async () =&gt; { ... })()</c>，让顶层 await / return 能跑。
+    /// </summary>
+    private static string WrapIntoAsyncFunction(string script)
+    {
+        return "(async () => {\n" + script + "\n})()";
+    }
+
+    /// <summary>
     ///     运行 Blockly 项目
     /// </summary>
     /// <param name="project">项目实例</param>
     /// <param name="cancellationToken">中断 token</param>
     /// <param name="logSink">日志回流口，见 <see cref="RunJavaScript" />（例如把运行日志推给编辑器）</param>
     /// <exception cref="NotSupportedException">遇到不支持的项目会报这个错误</exception>
-    public async Task RunBlocklyProject(Project project, CancellationToken cancellationToken = default,
-                                        Action<string, string>? logSink = null)
+    /// <returns>脚本的完成值，见 <see cref="RunJavaScript" /></returns>
+    public async Task<object?> RunBlocklyProject(Project project, CancellationToken cancellationToken = default,
+                                                 Action<string, string>? logSink = null)
     {
         if (project.Type != ProjectsType.BlocklyAction)
             throw new NotSupportedException();
 
         _logger.Info($"正在运行 Blockly 项目 {project.Name}");
         var script = ProjectsConfigManager.LoadBlocklyProjectJs(project);
-        await RunJavaScript(script, cancellationToken, logSink);
+        return await RunJavaScript(script, cancellationToken, logSink);
     }
 
     /// <summary>
@@ -132,15 +165,16 @@ public class BlocklyRunner
     /// <param name="cancellationToken">中断 token</param>
     /// <param name="logSink">日志回流口，见 <see cref="RunJavaScript" />（例如把运行日志推给编辑器）</param>
     /// <exception cref="NotSupportedException">遇到不支持的项目会报这个错误</exception>
-    public async Task RunJavaScriptProject(Project project, CancellationToken cancellationToken = default,
-                                           Action<string, string>? logSink = null)
+    /// <returns>脚本的完成值，见 <see cref="RunJavaScript" /></returns>
+    public async Task<object?> RunJavaScriptProject(Project project, CancellationToken cancellationToken = default,
+                                                    Action<string, string>? logSink = null)
     {
         if (project.Type != ProjectsType.JavaScriptAction)
             throw new NotSupportedException();
 
         _logger.Info($"正在运行 JavaScript 项目 {project.Name}");
         var script = ProjectsConfigManager.LoadJavaScriptProjectJs(project);
-        await RunJavaScript(script, cancellationToken, logSink);
+        return await RunJavaScript(script, cancellationToken, logSink);
     }
 
     /// <summary>
