@@ -28,8 +28,9 @@
                            Text="SuperAutoIsland 自动化"
                            Theme="{StaticResource TitleTextBlockStyle}" />
 
-                <StackPanel Grid.Row="1" Margin="0 6 0 0" Orientation="Horizontal">
-                    <Button Theme="{StaticResource TransparentButton}"
+                <Grid Grid.Row="1" Margin="0 6 0 0" ColumnDefinitions="Auto,*,Auto">
+                    <Button Grid.Column="0"
+                            Theme="{StaticResource TransparentButton}"
                             ToolTip.Tip="新建 SAI 自动化..."
                             Classes.invert-foreground-accent="{Binding !!ViewModel.Projects.Count}">
                         <Button.Styles>
@@ -63,7 +64,25 @@
                             </fa:FAMenuFlyout>
                         </Button.Flyout>
                     </Button>
-                </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Theme="{StaticResource TransparentButton}"
+                            ToolTip.Tip="更多选项...">
+                        <ci:FluentIcon Icon="MoreHorizontalRegular" />
+
+                        <Button.Flyout>
+                            <fa:FAMenuFlyout>
+                                <fa:FAMenuFlyoutItem Text="导入项目..."
+                                                     ToolTip.Tip="从 .saip 项目包导入一个项目"
+                                                     Click="ImportProjectButton_Click">
+                                    <fa:FAMenuFlyoutItem.IconSource>
+                                        <ci:FluentIconSource Icon="ArrowImportRegular" />
+                                    </fa:FAMenuFlyoutItem.IconSource>
+                                </fa:FAMenuFlyoutItem>
+                            </fa:FAMenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
 
                 <ScrollViewer Grid.Row="2">
                     <ListBox ItemsSource="{Binding ViewModel.Projects}"
@@ -190,6 +209,11 @@
                                                         </MultiBinding>
                                                     </Button.IsVisible>
                                                     <ci:IconText Icon="PlayCircleHintHalfRegular" Text="试运行" />
+                                                </Button>
+
+                                                <Button Click="ExportProjectButton_Click"
+                                                        ToolTip.Tip="把当前项目导出为 .saip 项目包">
+                                                    <ci:IconText Icon="ArrowExportRegular" Text="导出" />
                                                 </Button>
 
                                                 <Button>

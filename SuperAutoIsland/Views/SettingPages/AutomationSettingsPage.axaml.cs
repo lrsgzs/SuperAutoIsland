@@ -1,17 +1,24 @@
 using System.Diagnostics;
+using System.Text;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using ClassIsland.Core;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Helpers.UI;
 using ClassIsland.Core.Icons;
+using ClassIsland.Platforms.Abstraction;
 using ClassIsland.Shared;
 using CommunityToolkit.Mvvm.Input;
+using FluentAvalonia.UI.Controls;
 using SuperAutoIsland.Enums;
 using SuperAutoIsland.Models;
 using SuperAutoIsland.Services;
+using SuperAutoIsland.Services.ProjectExchange;
 using SuperAutoIsland.Services.BlocklyRunner;
 using SuperAutoIsland.Shared;
 using SuperAutoIsland.Shared.Logger;
@@ -409,5 +416,194 @@ public partial class AutomationSettingsPage : SettingsPageBase
         ProjectsConfigManager.DeleteProject(ViewModel.SelectedProject!);
         ViewModel.SelectedProject = null;
         ViewModel.IsPanelOpened = false;
+    }
+
+    /// <summary>
+    ///     项目包的文件类型过滤器
+    /// </summary>
+    private static readonly FilePickerFileType ProjectPackageFileType = new("SuperAutoIsland 项目包")
+    {
+        Patterns = [$"*{ProjectPackageFormat.Extension}"]
+    };
+
+    /// <summary>
+    ///     导入项目点击事件
+    /// </summary>
+    private async void ImportProjectButton_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var root = AppBase.Current.GetRootWindow();
+            var files = await PlatformServices.FilePickerService.OpenFilesPickerAsync(
+                            new FilePickerOpenOptions
+                            {
+                                Title = "导入 SAI 项目",
+                                AllowMultiple = false,
+                                FileTypeFilter = [ProjectPackageFileType]
+                            }, root);
+
+            var path = files.FirstOrDefault(file => !PlatformServices.FilePickerService.IsBookmark(file) &&
+                                                    Path.IsPathFullyQualified(file));
+            if (path is null)
+            {
+                return;
+            }
+
+            // 先整体读进内存：后续要按 zip 解析，而文件名选择的存储流不一定可随机访问
+            using var memoryStream = new MemoryStream();
+            await using (var fileStream = File.OpenRead(path))
+            {
+                await fileStream.CopyToAsync(memoryStream);
+            }
+
+            memoryStream.Position = 0;
+            var package = ProjectPackageReader.Read(memoryStream);
+            await ImportPackage(package);
+        }
+        catch (ProjectPackageException exception)
+        {
+            _logger.Warn("所选文件不是有效的项目包。");
+            _logger.FormatException(exception);
+            this.ShowWarningToast(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            _logger.Error("导入项目失败。");
+            _logger.FormatException(exception);
+            this.ShowErrorToast("导入项目失败。", exception);
+        }
+    }
+
+    /// <summary>
+    ///     导出项目点击事件
+    /// </summary>
+    private async void ExportProjectButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var project = ViewModel.SelectedProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var root = AppBase.Current.GetRootWindow();
+            var path = await PlatformServices.FilePickerService.SaveFilePickerAsync(
+                           new FilePickerSaveOptions
+                           {
+                               Title = "导出 SAI 项目",
+                               SuggestedFileName = $"{MakeFileNameSafe(project.Name)}{ProjectPackageFormat.Extension}",
+                               DefaultExtension = ProjectPackageFormat.Extension.TrimStart('.'),
+                               FileTypeChoices = [ProjectPackageFileType]
+                           }, root);
+
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+
+            // 先把完整的包写进内存：中途出错时不会在磁盘上留下一个坏掉的 zip
+            using var memoryStream = new MemoryStream();
+            ProjectExchangeService.Export(project, memoryStream);
+            memoryStream.Position = 0;
+
+            await using (var fileStream = File.Create(path))
+            {
+                await memoryStream.CopyToAsync(fileStream);
+            }
+
+            this.ShowSuccessToast($"已导出项目「{project.Name}」。");
+        }
+        catch (Exception exception)
+        {
+            _logger.Error($"导出项目 {project.Name} 失败。");
+            _logger.FormatException(exception);
+            this.ShowErrorToast("导出项目失败。", exception);
+        }
+    }
+
+    /// <summary>
+    ///     把读出来的项目包写进配置。
+    /// </summary>
+    /// <param name="package">读出来的项目包</param>
+    private async Task ImportPackage(ProjectPackage package)
+    {
+        var mode = ProjectImportMode.NewCopy;
+
+        if (ProjectsConfigManager.CheckProject(package.Project.Id))
+        {
+            var selectedMode = await AskImportMode(package);
+            if (selectedMode is null)
+            {
+                return;
+            }
+
+            mode = selectedMode.Value;
+        }
+
+        var project = ProjectExchangeService.Import(package, mode);
+        ViewModel.SelectedProject = project;
+
+        this.ShowSuccessToast(mode is ProjectImportMode.Overwrite
+                                  ? $"已覆盖项目「{project.Name}」。"
+                                  : $"已导入项目「{project.Name}」。");
+    }
+
+    /// <summary>
+    ///     询问用户如何处理项目 ID 冲突。
+    /// </summary>
+    /// <param name="package">读出来的项目包</param>
+    /// <returns>用户选择的导入方式；取消时为 <c>null</c></returns>
+    private async Task<ProjectImportMode?> AskImportMode(ProjectPackage package)
+    {
+        var project = package.Project;
+        var typeName = ProjectPackageFormat.GetTypeName(project.Type);
+
+        var content = new StringBuilder();
+        content.AppendLine($"已经存在 ID 相同的项目「{project.Name}」（{typeName}）。");
+        content.AppendLine();
+        content.AppendLine("「新建」会给导入的项目分配新的 ID；" +
+                           "「覆盖」会替换原有项目并保留它的 ID，原有文件会备份为 .bak。");
+
+        var dialog = new FAContentDialog
+        {
+            Title = "导入项目",
+            Content = new TextBlock
+            {
+                Text = content.ToString(),
+                TextWrapping = TextWrapping.Wrap
+            },
+            PrimaryButtonText = "新建",
+            SecondaryButtonText = "覆盖",
+            CloseButtonText = "取消",
+            DefaultButton = FAContentDialogButton.Primary
+        };
+
+        var result = await dialog.ShowAsync(TopLevel.GetTopLevel(this));
+        return result switch
+        {
+            FAContentDialogResult.Primary   => ProjectImportMode.NewCopy,
+            FAContentDialogResult.Secondary => ProjectImportMode.Overwrite,
+            _                               => null
+        };
+    }
+
+    /// <summary>
+    ///     把项目名称改写成合法的文件名。
+    /// </summary>
+    /// <param name="name">项目名称</param>
+    /// <returns>可用作文件名的字符串</returns>
+    private static string MakeFileNameSafe(string name)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var builder = new StringBuilder(name.Length);
+
+        foreach (var character in name)
+        {
+            builder.Append(invalidChars.Contains(character) ? '_' : character);
+        }
+
+        var result = builder.ToString().Trim();
+        return string.IsNullOrEmpty(result) ? "项目" : result;
     }
 }

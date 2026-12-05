@@ -1,4 +1,4 @@
-﻿using SuperAutoIsland.Enums;
+using SuperAutoIsland.Enums;
 using SuperAutoIsland.Models;
 using SuperAutoIsland.Shared;
 using SuperAutoIsland.Shared.Logger;
@@ -137,7 +137,7 @@ public static class ProjectsConfigManager
         if (project.Type is ProjectsType.BlocklyAction)
         {
             Logger.Debug("项目类型：BlocklyAction");
-            return LoadFile(Path.Combine(_blocklyPath, $"{project.Id}.workspace.json")) ?? "{}";
+            return LoadFile(GetBlocklyProjectWorkspacePath(project)) ?? "{}";
         }
 
         throw new NotSupportedException();
@@ -157,6 +157,22 @@ public static class ProjectsConfigManager
         }
 
         return Path.Combine(_blocklyPath, $"{project.Id}.js");
+    }
+
+    /// <summary>
+    ///     获取 Blockly 类型项目的 workspace 文件路径。
+    /// </summary>
+    /// <param name="project">要获取路径的项目实例。</param>
+    /// <returns>项目 workspace 文件的路径。</returns>
+    /// <exception cref="NotSupportedException">如果项目类型不是 BlocklyAction，则抛出此异常。</exception>
+    public static string GetBlocklyProjectWorkspacePath(Project project)
+    {
+        if (project.Type is not ProjectsType.BlocklyAction)
+        {
+            throw new NotSupportedException();
+        }
+
+        return Path.Combine(_blocklyPath, $"{project.Id}.workspace.json");
     }
 
     /// <summary>
@@ -207,7 +223,7 @@ public static class ProjectsConfigManager
         if (project.Type is ProjectsType.JavaScriptAction)
         {
             Logger.Debug("项目类型：JavaScriptAction");
-            var path = Path.GetFullPath(Path.Combine(_scriptPath, $"{project.JsId}.js"));
+            var path = GetJavaScriptProjectScriptPath(project);
 
             if (!File.Exists(path))
             {
@@ -218,6 +234,22 @@ public static class ProjectsConfigManager
         }
 
         throw new NotSupportedException();
+    }
+
+    /// <summary>
+    ///     获取 JavaScript 类型项目的脚本文件路径。
+    /// </summary>
+    /// <param name="project">要获取路径的项目实例。</param>
+    /// <returns>项目脚本文件的绝对路径。</returns>
+    /// <exception cref="NotSupportedException">如果项目类型不是 JavaScriptAction，则抛出此异常。</exception>
+    public static string GetJavaScriptProjectScriptPath(Project project)
+    {
+        if (project.Type is not ProjectsType.JavaScriptAction)
+        {
+            throw new NotSupportedException();
+        }
+
+        return Path.GetFullPath(Path.Combine(_scriptPath, $"{project.JsId}.js"));
     }
 
     /// <summary>
