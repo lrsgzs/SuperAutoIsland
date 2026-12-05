@@ -1,4 +1,5 @@
 using Jint;
+using Jint.Native;
 using Jint.WebApi;
 using SuperAutoIsland.Enums;
 using SuperAutoIsland.Models;
@@ -58,11 +59,14 @@ public class BlocklyRunner
     /// <param name="script">脚本代码</param>
     /// <param name="cancellationToken">中断 token</param>
     /// <param name="logSink">日志回流口</param>
-    public async Task RunJavaScript(string script, CancellationToken cancellationToken = default,
-                                    Action<string, string>? logSink = null)
+    /// <returns>脚本的完成值（<c>return</c> 的值或最后一个表达式的值），没有值时是 null</returns>
+    public async Task<object?> RunJavaScript(string script, CancellationToken cancellationToken = default,
+                                             Action<string, string>? logSink = null)
     {
         _logger.Log("开始运行 JavaScript 脚本");
         _logger.Debug(script);
+
+        object? returnValue = null;
 
         await Task.Run(async () =>
         {
@@ -74,7 +78,8 @@ public class BlocklyRunner
             using var engine = CreateEngine(cancellationToken, logSink, localStorage);
             try
             {
-                await engine.EvaluateAsync(script, "main.js", cancellationToken);
+                var value = await engine.EvaluateAsync(script, "main.js", cancellationToken);
+                returnValue = ToReturnValue(value);
             }
             finally
             {
@@ -83,6 +88,23 @@ public class BlocklyRunner
         }, cancellationToken);
 
         _logger.Log("JavaScript 脚本运行完毕");
+        return returnValue;
+    }
+
+    /// <summary>
+    ///     把 Jint 的完成值转成 CLR 对象，供宿主（MCP、编辑器）回显。
+    /// </summary>
+    private static object? ToReturnValue(JsValue value)
+    {
+        try
+        {
+            return value.IsUndefined() || value.IsNull() ? null : value.ToObject();
+        }
+        catch
+        {
+            // 循环引用、取不出 CLR 值的对象：退回字符串表示，别让「拿返回值」把整个运行搞崩
+            return value.ToString();
+        }
     }
 
     /// <summary>
@@ -151,7 +173,7 @@ public class BlocklyRunner
         });
 
         var jsNamespace = new JavaScriptNamespace();
-        engine.SetValue("logger", _logger);
+        engine.SetValue("logger", new ScriptLogger(_logger, logSink));
         engine.SetValue("callAction", jsNamespace.CallAction);
         engine.SetValue("getRuleState", jsNamespace.GetRuleState);
         engine.SetValue("getData", jsNamespace.GetData);

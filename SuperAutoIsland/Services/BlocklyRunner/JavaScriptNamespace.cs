@@ -57,10 +57,12 @@ public class JavaScriptNamespace
     /// <param name="id">行动 id</param>
     /// <param name="data">行动 settings</param>
     /// <returns>Promise</returns>
-    public Task CallAction(string id, object data)
+    public async Task<object?> CallAction(string id, object data)
     {
         _logger.BaseLog("TRACE", "收到 CallAction");
-        return _callAction(id, data);
+        await _callAction(id, data);
+        // 返回 null，让 Jint 把 Promise 解析成 undefined；否则非泛型 Task 会被解析成内部的 VoidTaskResult 结构体
+        return null;
     }
 
     /// <summary>

@@ -39,8 +39,8 @@
             <StackPanel Classes="settings-container animated-intro">
                 <ci:IconText Glyph="{ci:FI SettingsRegular}" Text="设置" Margin="0 0 0 4" />
 
-                <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph=&#xEEF5;}" Header="日志"
-                                       Description="记录了 SAI 运行过程中的事件。控制台输出也在这里。">
+                <fa:FASettingsExpander Header="日志" Description="记录了 SAI 运行过程中的事件。控制台输出也在这里。"
+                                       IconSource="{ci:FluentIconSource Icon=SearchInfoRegular}">
                     <fa:FASettingsExpander.Footer>
                         <Button HorizontalContentAlignment="Center"
                                 Click="ViewLogsButton_OnClick"
@@ -48,8 +48,8 @@
                     </fa:FASettingsExpander.Footer>
                 </fa:FASettingsExpander>
 
-                <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph=&#xEF1F;}" Header="端口号"
-                                       Description="SAI Blockly 服务器的端口号。">
+                <fa:FASettingsExpander Header="端口号" Description="SAI Blockly 服务器的端口号。修改后需要重启以生效。"
+                                       IconSource="{ci:FluentIconSource Icon=ServerLinkRegular}">
                     <fa:FASettingsExpander.Footer>
                         <TextBox MinWidth="64"
                                  InputMethod.IsInputMethodEnabled="False"
@@ -57,8 +57,33 @@
                     </fa:FASettingsExpander.Footer>
                 </fa:FASettingsExpander>
 
-                <fa:FASettingsExpander IconSource="{ci:FluentIconSource {ci:FI BugRegular}}" Header="调试"
-                                       Description="用于查看行动元数据。" IsVisible="False">
+                <Separator Margin="0 12 0 4" />
+                <ci:IconText Icon="DeveloperBoardRegular" Text="实验性功能" Margin="0 0 0 4" />
+                
+                <fa:FASettingsExpander Header="MCP 服务器"
+                                       Description="控制是否启用 MCP 服务器。实验性功能。需要重启以生效。"
+                                       IconSource="{ci:FluentIconSource Icon=AgentsRegular}"
+                                       IsExpanded="{Binding Settings.EnableMcpServer, Mode=OneWay}">
+                    <fa:FASettingsExpander.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.EnableMcpServer}" />
+                    </fa:FASettingsExpander.Footer>
+                    
+                    <fa:FASettingsExpanderItem Content="MCP 端口号"
+                                               Description="MCP 服务器的端口号。修改后需要重启以生效。">
+                        <fa:FASettingsExpanderItem.Footer>
+                            <TextBox MinWidth="64"
+                                     InputMethod.IsInputMethodEnabled="False"
+                                     Text="{Binding Settings.McpServerPort, Mode=TwoWay}" />
+                        </fa:FASettingsExpanderItem.Footer>
+                    </fa:FASettingsExpanderItem>
+                    
+                    <fa:FASettingsExpanderItem Content="查看连接说明"
+                                               IsClickEnabled="True"
+                                               Click="ShowMcpInstructionButton_OnClick" />
+                </fa:FASettingsExpander>
+
+                <fa:FASettingsExpander Header="调试" Description="用于查看行动元数据。"
+                                       IconSource="{ci:FluentIconSource Icon=BugRegular}" IsVisible="False">
                     <fa:FASettingsExpander.Footer>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ComboBox x:Name="DebugComboBox" />

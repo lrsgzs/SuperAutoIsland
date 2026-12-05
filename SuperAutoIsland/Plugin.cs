@@ -68,6 +68,7 @@ public class Plugin : PluginBase
         _logger.Info("注册服务...");
 
         services.AddSingleton<ISaiServer, SaiServerBridger>();
+        services.AddSingleton<SaiMcpServer>();
         services.AddSingleton<DynamicTextProvider>();
 
         services.AddSingleton<SaiBlockRunner>();
@@ -157,6 +158,9 @@ public class Plugin : PluginBase
             IAppHost.GetService<BlocklyRunner>();
             IAppHost.GetService<DynamicTextProvider>();
 
+            _logger.BaseLog("TRACE", "启动 MCP 服务器...");
+            IAppHost.GetService<SaiMcpServer>().Start();
+
             _logger.Debug("注册 SuperAutoIsland 元素...");
 
             SaiClassIslandRegistry.Register();
@@ -188,6 +192,8 @@ public class Plugin : PluginBase
 
             var server = IAppHost.GetService<ISaiServer>();
             server.Shutdown();
+
+            IAppHost.GetService<SaiMcpServer>().Dispose();
         };
     }
 }

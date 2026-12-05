@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Styling;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
@@ -9,6 +11,7 @@ using ClassIsland.Core.Helpers.UI;
 using ClassIsland.Core.Icons;
 using ClassIsland.Core.Models.UI;
 using ClassIsland.Shared;
+using FluentAvalonia.UI.Controls;
 using SuperAutoIsland.Interface.Services;
 using SuperAutoIsland.Models.Settings;
 using SuperAutoIsland.Shared;
@@ -45,7 +48,9 @@ public partial class MainSettingsPage : SettingsPageBase
     /// </summary>
     private void SettingsOnRestartPropertyChanged(string propertyName)
     {
-        if (propertyName != nameof(MainConfigModel.ServerPort))
+        if (propertyName is not (nameof(MainConfigModel.ServerPort)
+            or nameof(MainConfigModel.EnableMcpServer)
+            or nameof(MainConfigModel.McpServerPort)))
         {
             return;
         }
@@ -90,6 +95,70 @@ public partial class MainSettingsPage : SettingsPageBase
     private void ViewLogsButton_OnClick(object? sender, RoutedEventArgs e)
     {
         IAppHost.GetService<SaiLogsView>().Open();
+    }
+
+    /// <summary>
+    ///     查看 MCP 连接说明：端点、客户端配置片段与注意事项。
+    /// </summary>
+    private async void ShowMcpInstructionButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (!Settings.EnableMcpServer)
+        {
+            this.ShowWarningToast("当前未启用 MCP 服务器。请先启用再查看连接说明。");
+            return;
+        }
+
+        var port = string.IsNullOrWhiteSpace(Settings.McpServerPort) ? "21879" : Settings.McpServerPort.Trim();
+        var endpoint = $"http://localhost:{port}/mcp";
+        var statusHint = Settings.EnableMcpServer
+                             ? "MCP 已启用。若刚修改过开关或端口，请先重启 ClassIsland 再连接。"
+                             : "当前未启用 MCP：请先打开上一个开关，重启 ClassIsland 后再连接。";
+
+        var text = $"""
+                    {statusHint}
+                    要连接，请在在支持 MCP 的客户端里添加下方 Streamable HTTP 服务器，无需鉴权头。
+                    端点：{endpoint}
+
+                    如果你不知道如何连接，请咨询你使用的 Agent。
+                    """;
+
+        var dialog = new FAContentDialog
+        {
+            Title = "MCP 连接说明",
+            Content = new SelectableTextBlock
+            {
+                MaxWidth = 560,
+                TextWrapping = TextWrapping.Wrap,
+                Text = text
+            },
+            PrimaryButtonText = "关闭",
+            SecondaryButtonText = "复制并关闭",
+            DefaultButton = FAContentDialogButton.Primary
+        };
+
+        var result = await dialog.ShowAsync(TopLevel.GetTopLevel(this));
+
+        if (result == FAContentDialogResult.Primary)
+        {
+            return;
+        }
+        
+        try
+        {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null)
+            {
+                this.ShowErrorToast("无法访问剪贴板。");
+                return;
+            }
+
+            await clipboard.SetTextAsync(text);
+            this.ShowSuccessToast($"复制连接说明成功。");
+        }
+        catch (Exception ex)
+        {
+            this.ShowErrorToast("复制连接说明失败。", ex);
+        }
     }
 
     private void DebugGetInfo_OnClick(object? sender, RoutedEventArgs e)

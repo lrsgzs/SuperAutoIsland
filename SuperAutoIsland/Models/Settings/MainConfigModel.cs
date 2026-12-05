@@ -31,20 +31,23 @@ public partial class MainConfigModel : RestartAwareObservableObject
     /// <summary>
     ///     服务器端口号
     /// </summary>
-    public string ServerPort
-    {
-        get;
-        set
-        {
-            if (value == field) return;
-            field = value;
-            RestartPropertyChanged?.Invoke(nameof(ServerPort));
-            OnPropertyChanged();
-        }
-    } = "21870";
     [ObservableProperty]
     [property: RestartRequired]
     private string _serverPort = "21870";
+    
+    /// <summary>
+    ///     是否启用 MCP
+    /// </summary>
+    [ObservableProperty]
+    [property: RestartRequired]
+    private bool _enableMcpServer = false;
+    
+    /// <summary>
+    ///     MCP 服务器端口号
+    /// </summary>
+    [ObservableProperty]
+    [property: RestartRequired]
+    private string _mcpServerPort = "21879";
 
     /// <summary>
     ///     是否启用档案功能
