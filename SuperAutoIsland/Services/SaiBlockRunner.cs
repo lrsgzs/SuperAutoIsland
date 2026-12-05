@@ -145,11 +145,16 @@ public class SaiBlockRunner(IActionService actionService, IRulesetService rulese
             return "???";
         }
 
-        var result = await Dispatcher.UIThread.InvokeAsync(async () =>
-                                                               await block.Handler(data));
+        var result = await Dispatcher.UIThread.InvokeAsync(() => block.Handler(data));
+
+        while (result is Task task)
+        {
+            await task;
+            result = task.GetType().GetProperty(nameof(Task<object>.Result))?.GetValue(task);
+        }
 
         _logger.Debug($"数据 {id} 运行完毕，结果：{result}");
-        return result;
+        return result!;
     }
 
     /// <summary>

@@ -20,12 +20,12 @@ public class GetDynamicTextBlock : DataBlockBase
             .AddField("Key", BasicFields.Text("ID"));
     }
 
-    public override async Task<object> Handler(object? data)
+    public override Task<object> Handler(object? data)
     {
         if (data is not GetDynamicTextSettings settings)
-            return Task.FromResult("???");
+            return Task.FromResult<object>("???");
 
         var provider = IAppHost.GetService<DynamicTextProvider>();
-        return Task.FromResult(provider.GetText(settings.Key)?.Text ?? "[未设置值]");
+        return Task.FromResult<object>(provider.GetText(settings.Key)?.Text ?? "[未设置值]");
     }
 }
