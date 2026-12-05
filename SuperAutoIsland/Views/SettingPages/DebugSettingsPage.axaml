@@ -1,0 +1,98 @@
+<ci:SettingsPageBase x:Class="SuperAutoIsland.Views.SettingPages.DebugSettingsPage"
+                     xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                     xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                     xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+                     mc:Ignorable="d">
+    <ScrollViewer>
+        <StackPanel Classes="settings-container animated-intro">
+            <fa:FASettingsExpander Header="元素信息调试" Description="用于查看各种元素的元数据。"
+                                   IconSource="{ci:FluentIconSource Icon=ListBarTreeRegular}">
+                <fa:FASettingsExpanderItem Content="行动元数据">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox x:Name="ActionsComboBox" />
+                            <Button Tag="action" Click="GetActionInfo_OnClick">获取</Button>
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+                
+                <fa:FASettingsExpanderItem Content="规则元数据">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox x:Name="RulesComboBox" />
+                            <Button Tag="rule" Click="GetActionInfo_OnClick">获取</Button>
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+                
+                <fa:FASettingsExpanderItem Content="触发器元数据">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox x:Name="TriggersComboBox" />
+                            <Button Tag="trigger" Click="GetActionInfo_OnClick">获取</Button>
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+                
+                <fa:FASettingsExpanderItem Content="积木元数据">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox x:Name="BlocksComboBox" />
+                            <Button Tag="block" Click="GetActionInfo_OnClick">获取</Button>
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <TextBox x:Name="InfoTextBox"
+                         IsReadOnly="True" AcceptsReturn="True"
+                         MinHeight="80" MaxHeight="240"
+                         PlaceholderText="等待获取"
+                         FontFamily="Maple Mono NF CN, Maple Mono, JetBrains Mono, Cascadia Code, Consolas, Menlo, Monospace" />
+            </fa:FASettingsExpander>
+            
+            <fa:FASettingsExpander Header="MCP 工具调试" Description="用于查看 MCP 工具返回的原始结果。"
+                                   IconSource="{ci:FluentIconSource Icon=AgentsRegular}">
+                <fa:FASettingsExpanderItem Content="选择工具">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ComboBox x:Name="ToolComboBox"
+                                  PlaceholderText="选择一个工具"
+                                  SelectionChanged="ToolComboBox_OnSelectionChanged" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem x:Name="ToolDescriptionItem"
+                                           Content="工具描述"
+                                           Description="loading..." />
+
+                <fa:FASettingsExpanderItem x:Name="ToolArgumentsItem"
+                                           Content="工具参数 (JSON)"
+                                           Description="loading..." />
+                
+                <TextBox x:Name="ArgumentsTextBox"
+                         AcceptsReturn="True" AcceptsTab="True"
+                         MinHeight="80" MaxHeight="240"
+                         FontFamily="Maple Mono NF CN, Maple Mono, JetBrains Mono, Cascadia Code, Consolas, Menlo, Monospace" />
+
+                <fa:FASettingsExpanderItem x:Name="RunToolItem"
+                                           Content="执行"
+                                           IsClickEnabled="True"
+                                           ActionIconSource="{ci:FluentIconSource Icon=ChevronRightRegular}"
+                                           Click="RunToolItem_OnClick">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <TextBlock x:Name="StatusText" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <TextBox x:Name="ResultTextBox"
+                         IsReadOnly="True" AcceptsReturn="True"
+                         MinHeight="80" MaxHeight="240"
+                         PlaceholderText="等待执行"
+                         FontFamily="Maple Mono NF CN, Maple Mono, JetBrains Mono, Cascadia Code, Consolas, Menlo, Monospace" />
+            </fa:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

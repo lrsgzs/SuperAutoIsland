@@ -36,8 +36,6 @@ public partial class MainSettingsPage : SettingsPageBase
 
         Settings.RestartPropertyChanged += SettingsOnRestartPropertyChanged;
         Settings.PropertyChanged += SettingsOnPropertyChanged;
-
-        DebugComboBox.ItemsSource = ActionSerializer.GetActionsId();
     }
 
     public MainConfigModel Settings { get; set; }
@@ -159,14 +157,6 @@ public partial class MainSettingsPage : SettingsPageBase
         {
             this.ShowErrorToast("复制连接说明失败。", ex);
         }
-    }
-
-    private void DebugGetInfo_OnClick(object? sender, RoutedEventArgs e)
-    {
-        var selectedItem = DebugComboBox.SelectedItem;
-        if (selectedItem is not string actionId) return;
-
-        DebugTextBox.Text = ActionSerializer.GetActionInfo(actionId);
     }
 
     private void EasterEggsItem_OnClick(object? sender, PointerPressedEventArgs e)

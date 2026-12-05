@@ -82,20 +82,6 @@
                                                Click="ShowMcpInstructionButton_OnClick" />
                 </fa:FASettingsExpander>
 
-                <fa:FASettingsExpander Header="调试" Description="用于查看行动元数据。"
-                                       IconSource="{ci:FluentIconSource Icon=BugRegular}" IsVisible="False">
-                    <fa:FASettingsExpander.Footer>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ComboBox x:Name="DebugComboBox" />
-                            <Button Click="DebugGetInfo_OnClick">debug!</Button>
-                        </StackPanel>
-                    </fa:FASettingsExpander.Footer>
-
-                    <fa:FASettingsExpanderItem>
-                        <TextBox x:Name="DebugTextBox" AcceptsReturn="True" AcceptsTab="True" />
-                    </fa:FASettingsExpanderItem>
-                </fa:FASettingsExpander>
-
                 <Separator Margin="0 12 0 4" />
                 <ci:IconText Glyph="{ci:FI InfoRegular}" Text="关于" Margin="0 0 0 4" />
 

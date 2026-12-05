@@ -40,6 +40,16 @@ public sealed class SaiMcpServer : IDisposable
     /// <summary>实际监听中的 MCP 端点；未启动时为 null。</summary>
     public string? Endpoint => _host?.Endpoint;
 
+    /// <summary>已注册的工具（设置页的调试界面用）。</summary>
+    public IEnumerable<Mcp.McpTool> Tools => _server.Tools;
+
+    /// <summary>
+    ///     直接调用一个工具，供设置页的调试界面使用。不需要 MCP 端点处于监听状态。
+    /// </summary>
+    public Task<Mcp.McpToolResult> InvokeToolAsync(string name, System.Text.Json.Nodes.JsonObject? arguments,
+                                                   CancellationToken cancellationToken = default) =>
+        _server.InvokeToolAsync(name, arguments, cancellationToken);
+
     /// <summary>
     ///     按主设置启动。未启用或端口不可用时只记日志，不抛异常。
     /// </summary>

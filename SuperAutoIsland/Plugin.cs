@@ -144,6 +144,7 @@ public class Plugin : PluginBase
         services.AddSettingsPage<MainSettingsPage>();
         services.AddSettingsPage<BlocklySettingsPage>();
         services.AddSettingsPage<AutomationSettingsPage>();
+        services.AddSettingsPage<DebugSettingsPage>();
 
         _logger.CancelPending = false;
 

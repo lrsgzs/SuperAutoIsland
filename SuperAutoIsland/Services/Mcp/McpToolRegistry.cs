@@ -86,6 +86,9 @@ public sealed class McpToolRegistry
     /// <summary>已注册的工具名。</summary>
     public IEnumerable<string> Names => _tools.Keys;
 
+    /// <summary>已注册的工具（设置页的调试界面用）。</summary>
+    public IEnumerable<McpTool> Values => _tools.Values;
+
     /// <summary>
     ///     取一个工具。
     /// </summary>

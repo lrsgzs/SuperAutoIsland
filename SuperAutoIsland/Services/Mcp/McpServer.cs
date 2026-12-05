@@ -49,6 +49,41 @@ public sealed class McpServer : IDisposable
     /// <summary>已注册的工具名，调试用。</summary>
     public IEnumerable<string> ToolNames => _tools.Names;
 
+    /// <summary>已注册的工具，调试界面用。</summary>
+    public IEnumerable<McpTool> Tools => _tools.Values;
+
+    /// <summary>
+    ///     直接调用一个工具（设置页的调试界面用，不经过 HTTP 端点）。
+    ///     与 <c>tools/call</c> 的区别：这里把工具业务错误留在 <see cref="McpToolResult.IsError" /> 里，而不是抛出。
+    /// </summary>
+    /// <param name="name">工具名</param>
+    /// <param name="arguments">参数</param>
+    /// <param name="cancellationToken">取消</param>
+    public async Task<McpToolResult> InvokeToolAsync(string name, JsonObject? arguments,
+                                                     CancellationToken cancellationToken = default)
+    {
+        if (!_tools.TryGet(name, out var tool))
+            return new McpToolResult($"未知工具: {name}", true);
+
+        try
+        {
+            return await tool.Handler(arguments, cancellationToken);
+        }
+        catch (McpToolException e)
+        {
+            return new McpToolResult(e.Message, true);
+        }
+        catch (OperationCanceledException)
+        {
+            return new McpToolResult($"工具 {name} 已取消或超时", true);
+        }
+        catch (Exception e)
+        {
+            _logger.FormatException(e);
+            return new McpToolResult($"internal error: {e.Message}", true);
+        }
+    }
+
     /// <summary>把端点的实际运行状态交给 <c>sai_status</c>。</summary>
     public void SetRuntimeStatus(McpRuntimeStatus status) => _context.Status = status;
 
