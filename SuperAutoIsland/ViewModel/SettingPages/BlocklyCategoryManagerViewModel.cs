@@ -149,8 +149,8 @@ public partial class BlocklyCategoryManagerViewModel : ObservableObject
         var missing = Rows.Count(row => row.IsMissing);
 
         CountText = missing > 0
-                        ? $"共 {Rows.Count} 个分类 · 已隐藏 {hidden} 个 · 已不存在 {missing} 个"
-                        : $"共 {Rows.Count} 个分类 · 已隐藏 {hidden} 个";
+                        ? $"共 {Rows.Count} 个分类 - 已隐藏 {hidden} 个 - 已不存在 {missing} 个"
+                        : $"共 {Rows.Count} 个分类 - 已隐藏 {hidden} 个";
     }
 }
 

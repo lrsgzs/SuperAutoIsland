@@ -40,7 +40,7 @@
                 <ci:IconText Glyph="{ci:FI SettingsRegular}" Text="设置" Margin="0 0 0 4" />
 
                 <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph=&#xEEF5;}" Header="日志"
-                                       Description="记录了 SAI 运行过程中的事件。控制台输出也在这里">
+                                       Description="记录了 SAI 运行过程中的事件。控制台输出也在这里。">
                     <fa:FASettingsExpander.Footer>
                         <Button HorizontalContentAlignment="Center"
                                 Click="ViewLogsButton_OnClick"
@@ -49,7 +49,7 @@
                 </fa:FASettingsExpander>
 
                 <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph=&#xEF1F;}" Header="端口号"
-                                       Description="服务器端口号">
+                                       Description="SAI Blockly 服务器的端口号。">
                     <fa:FASettingsExpander.Footer>
                         <TextBox MinWidth="64"
                                  InputMethod.IsInputMethodEnabled="False"
@@ -58,7 +58,7 @@
                 </fa:FASettingsExpander>
 
                 <fa:FASettingsExpander IconSource="{ci:FluentIconSource {ci:FI BugRegular}}" Header="调试"
-                                       Description="查看行动元数据" IsVisible="False">
+                                       Description="用于查看行动元数据。" IsVisible="False">
                     <fa:FASettingsExpander.Footer>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ComboBox x:Name="DebugComboBox" />
@@ -96,7 +96,7 @@
 
                                 <HyperlinkButton Command="{x:Static ci:UriNavigationCommands.UriNavigationCommand}"
                                                  CommandParameter="https://qm.qq.com/q/PeyliibxE4"
-                                                 ToolTip.Tip="群号：1074244092">
+                                                 ToolTip.Tip="群号: 1074244092">
                                     <TextBlock Text="加入插件交流 QQ 群" />
                                 </HyperlinkButton>
                             </WrapPanel>
@@ -110,7 +110,7 @@
                     </fa:FASettingsExpanderItem>
 
                     <fa:FASettingsExpanderItem Content="鸣谢"
-                                               Description="这些库组成了 SAI Blockly 行动的核心"
+                                               Description="这些库组成了 SAI Blockly 行动的核心。"
                                                IconSource="{ci:FluentIconSource {ci:FI HeartRegular}}">
                         <fa:FASettingsExpanderItem.Footer>
                             <WrapPanel Classes="animated-resize">

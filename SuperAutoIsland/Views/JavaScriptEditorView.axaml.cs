@@ -52,10 +52,8 @@ public partial class JavaScriptEditorView : ViewBase
     /// <summary>
     ///     prettier 格式化器。第一次点「格式化」时才去读那几百 KB 的 bundle（见 <see cref="PrettierFormatter" />）。
     /// </summary>
-    private readonly Lazy<PrettierFormatter> _formatter = new(() => new PrettierFormatter(
-                                                                  Path.Combine(
-                                                                      GlobalConstants.PluginFolder!, "Assets",
-                                                                      "wwwroot", "prettier")));
+    private readonly Lazy<PrettierFormatter> _formatter =
+        new(() => new PrettierFormatter(Path.Combine(GlobalConstants.PluginFolder!, "Assets", "wwwroot", "prettier")));
 
     private Project? _project;
     private bool _isUpdatingEditor;

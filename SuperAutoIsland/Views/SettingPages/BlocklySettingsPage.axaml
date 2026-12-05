@@ -72,16 +72,11 @@
                                                ActionIconSource="{ci:FluentIconSource &#xEC2E;}"
                                                IsClickEnabled="True"
                                                Click="SelectAppSettingsButton_OnClick" />
-
-                    <TextBlock Margin="0 4 0 0"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                               Text="⚠ 实验性功能：应用设置积木会直接修改 ClassIsland 的应用配置并立即生效，请谨慎使用。" />
                 </fa:FASettingsExpander>
 
                 <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph={ci:FI FolderRegular}}"
-                                       Header="SAI 文件操作"
-                                       Description="实验性功能。文本文件的读写、文件夹列表与路径判断。修改此开关需要重启应用。"
+                                       Header="SAI 文件操作积木"
+                                       Description="实验性功能。文本文件的读写、文件夹列表与路径判断。目前为 Blockly 独占功能。修改此开关需要重启应用。"
                                        IsExpanded="{Binding Settings.EnableFileBlocks, Mode=OneWay}">
                     <fa:FASettingsExpander.Footer>
                         <ToggleSwitch IsChecked="{Binding Settings.EnableFileBlocks}" />
@@ -90,7 +85,7 @@
                     <TextBlock Margin="0 4 0 0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                               Text="⚠ 实验性功能：这些积木可以读写本机任意文件（相对路径以插件配置目录下的 files 文件夹为根），请勿运行来源不明的 Blockly 项目。" />
+                               Text="⚠ 实验性功能：这些积木可以读写本机任意文件（相对路径以插件配置目录下的 files 文件夹为根），谨慎启用。" />
                 </fa:FASettingsExpander>
 
                 <Separator Margin="0 12 0 4" />
@@ -107,7 +102,7 @@
                 <!-- 安卓端没有文件关联与外部编辑器，强制使用应用内 JS 编辑器，故隐藏该开关 -->
                 <fa:FASettingsExpander IconSource="{ci:FluentIconSource Glyph={ci:FI JavascriptRegular}}"
                                        Header="应用内 JS 编辑器"
-                                       Description="实验性功能。启用后，JavaScript 行动的「打开编辑器」会在应用内编辑脚本；关闭时用系统默认程序打开脚本文件。安卓端强制启用。"
+                                       Description="实验性功能。启用后，JavaScript 行动的「打开编辑器」会在应用内编辑脚本，而不是使用系统默认程序打开脚本文件。安卓端强制启用。"
                                        IsVisible="{Binding !IsAndroid}">
                     <fa:FASettingsExpander.Footer>
                         <ToggleSwitch IsChecked="{Binding Settings.EnableInAppJsEditor}" />

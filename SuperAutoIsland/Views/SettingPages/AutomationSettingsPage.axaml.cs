@@ -23,7 +23,6 @@ using SuperAutoIsland.Services.BlocklyRunner;
 using SuperAutoIsland.Shared;
 using SuperAutoIsland.Shared.Logger;
 using SuperAutoIsland.ViewModel.SettingPages;
-using SuperAutoIsland.Views;
 
 namespace SuperAutoIsland.Views.SettingPages;
 
@@ -164,10 +163,6 @@ public partial class AutomationSettingsPage : SettingsPageBase
 
     /// <summary>
     ///     打开项目编辑器点击事件。
-    ///     <para>
-    ///         启用「应用内编辑器」时，以非模态的 <see cref="BlocklyEditorView" /> 展示编辑器前端界面；
-    ///         否则沿用系统浏览器打开。
-    ///     </para>
     /// </summary>
     private void OpenProjectEditorButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -189,7 +184,7 @@ public partial class AutomationSettingsPage : SettingsPageBase
     }
 
     /// <summary>
-    ///     通过「应用内编辑器」视图（非模态）打开项目编辑器。
+    ///     通过「应用内编辑器」打开项目编辑器。
     /// </summary>
     /// <param name="project">目标项目</param>
     /// <param name="uri">编辑器前端地址</param>
@@ -263,7 +258,7 @@ public partial class AutomationSettingsPage : SettingsPageBase
             {
                 _logger.Error("无法在应用内查看生成的 JavaScript 代码，将改用系统默认程序打开。");
                 _logger.FormatException(exception);
-                this.ShowErrorToast("无法在应用内查看生成的 JavaScript 代码，已改用系统默认程序打开。", exception);
+                this.ShowErrorToast("无法在应用内查看生成的 JavaScript 代码，已尝试使用系统默认程序打开。", exception);
             }
         }
 
@@ -298,7 +293,6 @@ public partial class AutomationSettingsPage : SettingsPageBase
         {
             try
             {
-                // 同一个项目只保留一个编辑器窗口：已经打开则置前，否则新开一个窗口
                 EditorViewRegistry.OpenOrActivate(project.Id.ToString(),
                                                   () => new JavaScriptEditorView(),
                                                   editorView => editorView.LoadProject(project));
@@ -308,7 +302,7 @@ public partial class AutomationSettingsPage : SettingsPageBase
             {
                 _logger.Error("无法在应用内打开 JavaScript 编辑器，将改用系统默认程序打开。");
                 _logger.FormatException(exception);
-                this.ShowErrorToast("无法在应用内打开 JavaScript 编辑器，已改用系统默认程序打开。", exception);
+                this.ShowErrorToast("无法在应用内打开 JavaScript 编辑器，已尝试使用系统默认程序打开。", exception);
             }
         }
 

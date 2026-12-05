@@ -32,7 +32,7 @@
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
                    Classes="l-instructive"
-                   Text="勾选要出现在 Blockly「应用设置」分类中的设置项。更改会立即写入 SAI 配置并重建分类，重新打开 Blockly 编辑器后可见。" />
+                   Text="勾选要在 Blockly「应用设置」分类中显示的设置项。更改后重新打开 Blockly 编辑器即可见。" />
 
         <TextBox Grid.Row="1"
                  Text="{Binding ViewModel.SearchText, Mode=TwoWay}"
@@ -107,14 +107,13 @@
                                            ToolTip.Tip="{Binding PreviewValue}"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
 
-                                <Button Grid.Column="2" Margin="8 0 0 0"
-                                        VerticalAlignment="Center"
-                                        Theme="{StaticResource TransparentButton}"
-                                        Click="ButtonCopyValue_OnClick"
-                                        IsEnabled="{Binding CanCopy}"
-                                        ToolTip.Tip="复制当前值">
-                                    <ci:IconText Glyph="{ci:FI CopyRegular}" Text="复制值" />
-                                </Button>
+                                <ci:AnimatedIconButton Grid.Column="2" Glyph="{ci:FI CopyRegular}" Text="复制值"
+                                                       ToolTip.Tip="复制当前值"
+                                                       IsEnabled="{Binding CanCopy}"
+                                                       Theme="{StaticResource TransparentButton}"
+                                                       Margin="8 0 0 0"
+                                                       VerticalAlignment="Center"
+                                                       Click="ButtonCopyValue_OnClick" />
                             </Grid>
                         </Grid>
                     </DataTemplate>
@@ -125,7 +124,7 @@
         <TextBlock Grid.Row="4"
                    FontSize="12"
                    TextWrapping="Wrap"
-                   Text="不支持的设置项（集合、字典等）不会生成积木；「仅可获取」的设置项只会生成获取积木。"
+                   Text="不支持的设置项（集合、字典等）无法生成积木；「仅可获取」的设置项只会生成获取积木。"
                    Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
     </Grid>
 </ci:ViewBase>

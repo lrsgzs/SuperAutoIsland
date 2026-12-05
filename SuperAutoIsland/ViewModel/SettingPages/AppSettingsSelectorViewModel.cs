@@ -329,9 +329,9 @@ public class AppSettingRowViewModel : ObservableObject
     {
         return group switch
         {
-            AppSettingGroup.Unsupported => $"{descriptor.ValueType.Name} 无法用单个积木表达",
-            AppSettingGroup.GetOnly     => $"{descriptor.ValueType.Name} · 仅可获取",
-            AppSettingGroup.Json        => $"{descriptor.ValueType.Name} · 以 JSON 文本读写",
+            AppSettingGroup.Unsupported => $"{descriptor.ValueType.Name} - 暂无法用积木表达",
+            AppSettingGroup.GetOnly     => $"{descriptor.ValueType.Name} - 仅可获取",
+            AppSettingGroup.Json        => $"{descriptor.ValueType.Name} - 以 JSON 文本读写",
             _                           => descriptor.ValueType.Name
         };
     }

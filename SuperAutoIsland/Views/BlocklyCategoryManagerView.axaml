@@ -14,7 +14,6 @@
              HostStartupLocation="CenterOwner"
              ShowAsDialog="True">
     <ci:ViewBase.Resources>
-        <!--  与 ClassIsland 的科目主题色显示用同一套：#RRGGBB 文本转画刷，解析不了就是透明  -->
         <ci:StringColorHexToSolidBrushConverter x:Key="ColorHexToBrushConverter" />
     </ci:ViewBase.Resources>
 
@@ -37,7 +36,7 @@
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
                    Classes="l-instructive"
-                   Text="拖动调整分类在 Blockly 工具箱中的顺序，勾选决定是否展示。新注册的分类会自动追加到列表末尾。" />
+                   Text="拖动以排序分类在 Blockly 工具箱中的顺序，勾选以决定是否展示。新注册的分类会自动追加到列表末尾。" />
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
             <Button Content="恢复默认" Command="{Binding ViewModel.RestoreDefaultsCommand}" />
@@ -87,7 +86,7 @@
                                       VerticalAlignment="Center"
                                       IsChecked="{Binding IsVisible}"
                                       Padding="0"
-                                      ToolTip.Tip="是否在 Blockly 工具箱中展示" />
+                                      ToolTip.Tip="是否在 Blockly 积木列表中展示" />
 
                             <Border Grid.Column="2"
                                     Width="24" Height="24"
@@ -136,12 +135,12 @@
             <TextBlock TextWrapping="Wrap"
                        FontSize="12"
                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                       Text="上述更改只影响 Blockly 工具箱的展示，不影响积木的注册和运行时调用。修改后刷新 Blockly 编辑器即生效。" />
+                       Text="上述更改只影响 Blockly 积木列表的展示，不影响积木的使用。修改后刷新 Blockly 编辑器即生效。" />
 
             <TextBlock TextWrapping="Wrap"
                        FontSize="12"
                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                       Text="标黄的分类已经不存在。它会被保留，以便插件恢复后仍落在原来的位置；也可以直接删除。" />
+                       Text="标黄的分类已经不存在，可以直接删除，也可无视。" />
         </StackPanel>
     </Grid>
 </ci:ViewBase>
