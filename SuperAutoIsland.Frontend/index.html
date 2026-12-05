@@ -10,29 +10,24 @@
              * 「HTML 已经画出来了、但 JS / CSS bundle 还没到位」的空窗期。
              */
             #sai-splash {
+                --sai-splash-bg: #f3f3f3;
+                --sai-splash-text: rgba(0, 0, 0, 0.8956);
+                --sai-splash-tagline: rgba(0, 0, 0, 0.3614);
+                --sai-splash-product: rgba(0, 0, 0, 0.4458);
+                --sai-splash-accent: #005fb8;
+                --sai-splash-edge: 8px;
+                --sai-splash-gap: clamp(6px, 0.5vw, 8px);
                 position: fixed;
                 inset: 0;
                 z-index: 9999;
-                display: flex;
-                flex-direction: column;
-                gap: 16px;
-                align-items: center;
-                justify-content: center;
+                overflow: hidden;
                 font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-                font-size: 13px;
-                letter-spacing: 0.5px;
-                color: #1b1b1b;
-                background: #f3f3f3;
+                font-weight: 400;
+                letter-spacing: 0;
+                color: var(--sai-splash-text);
+                background: var(--sai-splash-bg);
                 transition: opacity 180ms ease-out;
-            }
-
-            #sai-splash .sai-splash-ring {
-                width: 28px;
-                height: 28px;
-                border: 3px solid rgb(0 95 184 / 20%);
-                border-top-color: #005fb8;
-                border-radius: 50%;
-                animation: sai-splash-spin 700ms linear infinite;
+                user-select: none;
             }
 
             #sai-splash.sai-splash-hidden {
@@ -40,43 +35,161 @@
                 pointer-events: none;
             }
 
+            /* 左上：应用图标 + 名称，整组 44% 不透明度（Figma AppTitle 层） */
+            #sai-splash .sai-splash__app {
+                position: absolute;
+                top: var(--sai-splash-edge);
+                left: var(--sai-splash-edge);
+                display: flex;
+                align-items: center;
+                gap: var(--sai-splash-gap);
+                opacity: 0.44;
+            }
+
+            #sai-splash .sai-splash__icon {
+                display: block;
+                width: clamp(18px, 2vw, 32px);
+                height: clamp(18px, 2vw, 32px);
+                flex: none;
+            }
+
+            #sai-splash .sai-splash__name {
+                font-size: clamp(18px, 2vw, 32px);
+                line-height: 1.1875;
+            }
+
+            /* 居中：WinUI 风格不定量圆环 + Loading...（Figma Loading 159×114） */
+            #sai-splash .sai-splash__loading {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: var(--sai-splash-gap);
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
+            }
+
+            #sai-splash .sai-splash__ring {
+                display: block;
+                width: clamp(40px, 4vw, 64px);
+                height: clamp(40px, 4vw, 64px);
+                color: var(--sai-splash-accent);
+                transform: rotate(135deg);
+                transform-origin: center;
+                animation: sai-splash-spin 1.6s linear infinite;
+            }
+
+            #sai-splash .sai-splash__ring circle {
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 6;
+                stroke-linecap: round;
+                stroke-dasharray: 61 39;
+                animation: sai-splash-arc 1.4s ease-in-out infinite;
+            }
+
+            #sai-splash .sai-splash__text {
+                font-size: clamp(18px, 2.25vw, 36px);
+                line-height: 1.1667;
+            }
+
+            /* 左下：标语 24px / 36% */
+            #sai-splash .sai-splash__tagline {
+                position: absolute;
+                left: var(--sai-splash-edge);
+                bottom: var(--sai-splash-edge);
+                font-size: clamp(13px, 1.5vw, 24px);
+                line-height: 1.1667;
+                color: var(--sai-splash-tagline);
+                white-space: nowrap;
+            }
+
+            /* 右下：产品名 64px，按设计稿贴住右边缘与底边 */
+            #sai-splash .sai-splash__product {
+                position: absolute;
+                right: 0;
+                bottom: 0;
+                font-size: clamp(30px, 4vw, 64px);
+                line-height: 1.171875;
+                color: var(--sai-splash-product);
+                white-space: nowrap;
+            }
+
+            /* 超时：收掉转圈，把提示压到可读字号 */
+            #sai-splash.is-timeout .sai-splash__ring {
+                display: none;
+            }
+
+            #sai-splash.is-timeout .sai-splash__loading {
+                max-width: 80vw;
+                white-space: normal;
+                text-align: center;
+            }
+
+            #sai-splash.is-timeout .sai-splash__text {
+                font-size: clamp(16px, 1.25vw, 20px);
+                line-height: 1.5;
+                opacity: 0.72;
+            }
+
             @keyframes sai-splash-spin {
+                from {
+                    transform: rotate(135deg);
+                }
                 to {
-                    transform: rotate(360deg);
+                    transform: rotate(495deg);
+                }
+            }
+
+            @keyframes sai-splash-arc {
+                0% {
+                    stroke-dasharray: 12 88;
+                    stroke-dashoffset: 0;
+                }
+                50% {
+                    stroke-dasharray: 61 39;
+                    stroke-dashoffset: -12;
+                }
+                100% {
+                    stroke-dasharray: 12 88;
+                    stroke-dashoffset: -100;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #sai-splash .sai-splash__ring,
+                #sai-splash .sai-splash__ring circle {
+                    animation: none;
                 }
             }
 
             @media (prefers-color-scheme: dark) {
                 #sai-splash {
-                    color: #f2f2f2;
-                    background: #202020;
-                }
-
-                #sai-splash .sai-splash-ring {
-                    border-color: rgb(96 205 255 / 20%);
-                    border-top-color: #60cdff;
+                    --sai-splash-bg: #202020;
+                    --sai-splash-text: #ffffff;
+                    --sai-splash-tagline: rgba(255, 255, 255, 0.3628);
+                    --sai-splash-product: rgba(255, 255, 255, 0.5442);
+                    --sai-splash-accent: #60cdff;
                 }
             }
 
             /* 宿主通过 ?dark= 显式指定时，以它为准（普通浏览器打开时没有这个参数，走上面的系统偏好） */
             html[data-sai-theme='light'] #sai-splash {
-                color: #1b1b1b;
-                background: #f3f3f3;
-            }
-
-            html[data-sai-theme='light'] #sai-splash .sai-splash-ring {
-                border-color: rgb(0 95 184 / 20%);
-                border-top-color: #005fb8;
+                --sai-splash-bg: #f3f3f3;
+                --sai-splash-text: rgba(0, 0, 0, 0.8956);
+                --sai-splash-tagline: rgba(0, 0, 0, 0.3614);
+                --sai-splash-product: rgba(0, 0, 0, 0.4458);
+                --sai-splash-accent: #005fb8;
             }
 
             html[data-sai-theme='dark'] #sai-splash {
-                color: #f2f2f2;
-                background: #202020;
-            }
-
-            html[data-sai-theme='dark'] #sai-splash .sai-splash-ring {
-                border-color: rgb(96 205 255 / 20%);
-                border-top-color: #60cdff;
+                --sai-splash-bg: #202020;
+                --sai-splash-text: #ffffff;
+                --sai-splash-tagline: rgba(255, 255, 255, 0.3628);
+                --sai-splash-product: rgba(255, 255, 255, 0.5442);
+                --sai-splash-accent: #60cdff;
             }
         </style>
         <script>
@@ -91,8 +204,18 @@
     <body>
         <noscript>肥肠抱歉，js无了，tm能用。</noscript>
         <div id="sai-splash">
-            <div class="sai-splash-ring"></div>
-            <div id="sai-splash-text">SuperAutoIsland 正在加载…</div>
+            <div class="sai-splash__app">
+                <img class="sai-splash__icon" src="/favicon.ico" alt="" />
+                <span class="sai-splash__name">SuperAutoIsland</span>
+            </div>
+            <div class="sai-splash__loading" role="status" aria-live="polite">
+                <svg class="sai-splash__ring" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="29" pathLength="100" />
+                </svg>
+                <div id="sai-splash-text" class="sai-splash__text">Loading...</div>
+            </div>
+            <div class="sai-splash__tagline">Build the Future, Block by Block</div>
+            <div class="sai-splash__product">Blockly 编辑器</div>
         </div>
         <div id="app"></div>
         <script src="/src/pages/index.tsx" type="module"></script>
@@ -105,15 +228,10 @@
                 window.setTimeout(function () {
                     var splash = document.getElementById('sai-splash');
                     if (!splash) return;
-                    var ring = splash.querySelector('.sai-splash-ring');
-                    if (ring) ring.style.display = 'none';
-                    document.getElementById('sai-splash-text').textContent = '加载超时：请检查后端是否在运行';
+                    splash.classList.add('is-timeout');
+                    var text = document.getElementById('sai-splash-text');
+                    if (text) text.textContent = '加载超时：请检查后端是否在运行';
                 }, 8000);
-
-                window.setTimeout(function () {
-                    var splash = document.getElementById('sai-splash');
-                    if (splash) splash.remove();
-                }, 16000);
             })();
         </script>
     </body>
