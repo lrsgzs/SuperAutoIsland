@@ -7,11 +7,9 @@
              xmlns:av="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.WebView"
              mc:Ignorable="d"
              Header="Blockly 编辑器"
-             HostWidth="1280"
-             HostHeight="800"
+             HostWidth="960" HostHeight="640"
              HostStartupLocation="CenterScreen"
-             MinWidth="720"
-             MinHeight="480">
+             MinWidth="720" MinHeight="480">
     <av:NativeWebView x:Name="EditorWebView"
                       Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
 </ci:ViewBase>

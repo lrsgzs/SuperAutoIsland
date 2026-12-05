@@ -10,7 +10,7 @@
              x:DataType="views:BlocklyCategoryManagerView"
              d:DataContext="{d:DesignInstance views:BlocklyCategoryManagerView}"
              Header="积木分类管理"
-             HostWidth="720" HostHeight="800"
+             HostWidth="520" HostHeight="640"
              HostStartupLocation="CenterOwner"
              ShowAsDialog="True">
     <ci:ViewBase.Resources>

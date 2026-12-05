@@ -20,7 +20,7 @@
             <ExcludeAssets>runtime; native</ExcludeAssets>
         </PackageReference>
         <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2"/>
-        <PackageReference Include="Jint" Version="5.0.0-preview.2543"/>
+        <PackageReference Include="Jint" Version="5.0.0-preview.2601" />
         <ProjectReference Include="..\SuperAutoIsland.Interface\SuperAutoIsland.Interface.csproj"/>
         <ProjectReference Include="..\SuperAutoIsland.Frontend\SuperAutoIsland.Frontend.esproj"/>
     </ItemGroup>

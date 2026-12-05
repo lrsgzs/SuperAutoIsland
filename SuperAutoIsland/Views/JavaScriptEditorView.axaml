@@ -8,11 +8,9 @@
              xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
              mc:Ignorable="d"
              Header="JavaScript 编辑器"
-             HostWidth="1000"
-             HostHeight="700"
+             HostWidth="960" HostHeight="640"
              HostStartupLocation="CenterScreen"
-             MinWidth="600"
-             MinHeight="420">
+             MinWidth="600" MinHeight="420">
     <Grid RowDefinitions="Auto,*,Auto" Margin="4">
         <Grid Grid.Row="0" ColumnDefinitions="* Auto">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="8">

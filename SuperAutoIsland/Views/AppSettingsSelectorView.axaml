@@ -10,7 +10,7 @@
              x:DataType="views:AppSettingsSelectorView"
              d:DataContext="{d:DesignInstance views:AppSettingsSelectorView}"
              Header="要展示的设置项"
-             HostWidth="720" HostHeight="800"
+             HostWidth="520" HostHeight="640"
              HostStartupLocation="CenterOwner"
              ShowAsDialog="True">
     <ci:ViewBase.Styles>
