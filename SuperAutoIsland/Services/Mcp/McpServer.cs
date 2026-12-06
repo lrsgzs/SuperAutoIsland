@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -230,6 +231,7 @@ public sealed class McpServer : IDisposable
         }
 
         var parameters = rpc["params"] as JsonObject;
+        var requestStopwatch = Stopwatch.StartNew();
 
         try
         {
@@ -245,9 +247,15 @@ public sealed class McpServer : IDisposable
                     _sessions[sessionId] = DateTime.UtcNow;
                     onSession(sessionId);
 
+                    var clientName = GetClientName(parameters);
+                    McpTelemetry.Counter("mcp.session.started",
+                                         ("client", clientName),
+                                         ("protocol", version));
+                    McpTelemetry.Gauge("mcp.sessions.active", _sessions.Count);
+
                     _logger.Info($"MCP 客户端已连接（协议 {version}）");
 
-                    return RpcResult(id, new JsonObject
+                    return RequestDone(method, requestStopwatch, RpcResult(id, new JsonObject
                     {
                         ["protocolVersion"] = version,
                         ["capabilities"] = new JsonObject
@@ -261,35 +269,35 @@ public sealed class McpServer : IDisposable
                             ["version"] = SafeVersion()
                         },
                         ["instructions"] = "SuperAutoIsland 的自动化元素查询与运行接口。先用 sai_status / sai_list_elements 摸清环境，再用 sai_element_info 看设置 schema，最后用 sai_run_action / sai_run_rule / sai_get_data / sai_run_js 验证。查询能力时优先用 kind=\"block\"（SAI 积木封装了 ClassIsland 的行动/规则/数据，description 里写了参数怎么传）；block 里找不到再用 kind=\"action\"/\"rule\" 查 ClassIsland 原生元素。行动/触发器/规则都是插件在代码里注册的零件（不是用户创建的对象），用户在 ClassIsland 自动化编辑界面里编辑的是「工作流」（规则集：触发器 + 条件 + 行动项的组合），本服务器只查/单跑这些零件，不读写用户的工作流。kind=\"trigger\" 只用于让用户选择要挂到自动化上的触发器，本服务器不实现 ClassIsland 自动化档案的修改（不改规则集、不增删触发器/行动项）。sai_run_js 先按原文执行、语法不支持顶层 await/return 时自动回退成 async IIFE，所以代码里可以直接 await / return；如果最后一条语句是 Promise（比如自己写的 (async () => { ... })()）也会被等待，不需要再手动 return。保存成 JavaScript 项目后执行策略相同。sai_run_js 的 logs 只回前 200 条（logCount 是总数），更多日志用 sai_get_logs(runId, offset, limit) 增量拉取。写脚本的推荐流程：先用 sai_run_js 验证，再用 sai_save_javascript_project 保存成项目（传 id 可反复覆盖）；项目列表用 sai_list_projects，跑已保存的项目用 sai_run_project。需要整理代码排版时用 sai_format_js（传 code 只拿结果，传 id 原地写回）；格式化是可选的，报错会原样返回、脚本不会被改动，不影响运行。"
-                    });
+                    }));
 
                 case "ping":
-                    return RpcResult(id, new JsonObject());
+                    return RequestDone(method, requestStopwatch, RpcResult(id, new JsonObject()));
 
                 case "tools/list":
-                    return RpcResult(id, new JsonObject { ["tools"] = _tools.Describe() });
+                    return RequestDone(method, requestStopwatch, RpcResult(id, new JsonObject { ["tools"] = _tools.Describe() }));
 
                 case "tools/call":
                     var call = await CallToolAsync(parameters);
                     if (call.Error is not null)
-                        return RpcError(id, -32602, call.Error);
-                    return RpcResult(id, call.Payload!);
+                        return RequestDone(method, requestStopwatch, RpcError(id, -32602, call.Error));
+                    return RequestDone(method, requestStopwatch, RpcResult(id, call.Payload!));
 
                 case "shutdown":
-                    return RpcResult(id, new JsonObject());
+                    return RequestDone(method, requestStopwatch, RpcResult(id, new JsonObject()));
 
                 default:
-                    return RpcError(id, -32601, $"Method not found: {method}");
+                    return RequestDone(method, requestStopwatch, RpcError(id, -32601, $"Method not found: {method}"));
             }
         }
         catch (McpToolException e)
         {
-            return RpcResult(id, ToolErrorPayload(e.Message));
+            return RequestDone(method, requestStopwatch, RpcResult(id, ToolErrorPayload(e.Message)));
         }
         catch (Exception e)
         {
             _logger.FormatException(e);
-            return RpcError(id, -32603, $"internal error: {e.Message}");
+            return RequestDone(method, requestStopwatch, RpcError(id, -32603, $"internal error: {e.Message}"));
         }
     }
 
@@ -299,10 +307,17 @@ public sealed class McpServer : IDisposable
         if (string.IsNullOrWhiteSpace(name))
             return (null, "tools/call 缺少 name");
         if (!_tools.TryGet(name, out var tool))
+        {
+            McpTelemetry.Counter("mcp.tool.calls",
+                                 ("tool", "unknown"),
+                                 ("is_error", true),
+                                 ("error_kind", "unknown_tool"));
             return (null, $"未知工具: {name}");
+        }
 
         var arguments = parameters?["arguments"] as JsonObject;
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(ToolCallTimeoutSeconds));
+        var toolStopwatch = Stopwatch.StartNew();
 
         McpToolResult result;
         try
@@ -311,12 +326,21 @@ public sealed class McpServer : IDisposable
         }
         catch (McpToolException e)
         {
+            EmitToolMetrics(name, toolStopwatch, true, "tool_error");
             return (ToolErrorPayload(e.Message), null);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
+            EmitToolMetrics(name, toolStopwatch, true, "timeout");
             return (ToolErrorPayload($"工具 {name} 执行超时（{ToolCallTimeoutSeconds}s）"), null);
         }
+        catch (Exception)
+        {
+            EmitToolMetrics(name, toolStopwatch, true, "internal");
+            throw;
+        }
+
+        EmitToolMetrics(name, toolStopwatch, result.IsError, result.IsError ? "tool_error" : "none");
 
         var content = new JsonArray();
         content.Add(new JsonObject { ["type"] = "text", ["text"] = result.Text });
@@ -333,6 +357,84 @@ public sealed class McpServer : IDisposable
         }
 
         return (payload, null);
+    }
+
+    private static readonly string[] KnownMethods =
+        ["initialize", "ping", "tools/list", "tools/call", "shutdown"];
+
+    private static readonly string[] KnownTools =
+    [
+        "sai_status", "sai_list_elements", "sai_element_info", "sai_run_js", "sai_run_action",
+        "sai_run_rule", "sai_get_data", "sai_get_logs", "sai_list_projects",
+        "sai_save_javascript_project", "sai_run_project", "sai_get_project_code",
+        "sai_format_js", "sai_dynamic_options"
+    ];
+
+    /// <summary>记录一次已完成的请求：方法名、是否出错、耗时。</summary>
+    private static JsonObject RequestDone(string method, Stopwatch stopwatch, JsonObject response)
+    {
+        var metricMethod = KnownMethods.Contains(method) ? method : "unknown";
+        McpTelemetry.Counter("mcp.request.count",
+                             ("method", metricMethod),
+                             ("is_error", IsErrorResponse(response)));
+        McpTelemetry.Distribution("mcp.request.duration", stopwatch.Elapsed.TotalMilliseconds,
+                                  ("method", metricMethod));
+        return response;
+    }
+
+    /// <summary>记录一次工具调用：工具名（未知工具归一成 unknown）、是否出错、错误类型、耗时。</summary>
+    private static void EmitToolMetrics(string name, Stopwatch stopwatch, bool isError, string errorKind)
+    {
+        var tool = KnownTools.Contains(name) ? name : "unknown";
+        McpTelemetry.Counter("mcp.tool.calls",
+                             ("tool", tool),
+                             ("is_error", isError),
+                             ("error_kind", errorKind));
+        McpTelemetry.Distribution("mcp.tool.duration", stopwatch.Elapsed.TotalMilliseconds, ("tool", tool));
+    }
+
+    private static bool IsErrorResponse(JsonObject response)
+    {
+        if (response["error"] is not null) return true;
+
+        return response["result"] is JsonObject result
+               && result["isError"] is JsonValue value
+               && value.TryGetValue<bool>(out var isError)
+               && isError;
+    }
+
+    private static string GetClientName(JsonObject? parameters)
+    {
+        var clientInfo = parameters?["clientInfo"] as JsonObject;
+        var raw = clientInfo?["name"] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+        return NormalizeClientName(raw);
+    }
+
+    /// <summary>
+    ///     把客户端名归一成有限的几个取值，避免把任意字符串当属性上报造成高基数。
+    /// </summary>
+    private static string NormalizeClientName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "unknown";
+
+        var lower = name.Trim().ToLowerInvariant();
+        if (lower.Contains("claude")) return "claude";
+        if (lower.Contains("cursor")) return "cursor";
+        if (lower.Contains("vscode") || lower.Contains("visual studio code") || lower.Contains("vs code"))
+            return "vscode";
+        if (lower.Contains("inspector")) return "inspector";
+        if (lower.Contains("deepseek")) return "deepseek";
+        if (lower.Contains("chatgpt") || lower.Contains("openai")) return "openai";
+        if (lower.Contains("windsurf")) return "windsurf";
+        if (lower.Contains("cline")) return "cline";
+        if (lower.Contains("continue")) return "continue";
+        if (lower.Contains("zed")) return "zed";
+        if (lower.Contains("jetbrains") || lower.Contains("intellij") || lower.Contains("pycharm"))
+            return "jetbrains";
+        if (lower.Contains("goose")) return "goose";
+        if (lower.Contains("dify")) return "dify";
+        if (lower.Contains("n8n")) return "n8n";
+        return "other";
     }
 
     private static JsonObject ToolErrorPayload(string message)

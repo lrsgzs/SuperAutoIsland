@@ -20,6 +20,7 @@ using SuperAutoIsland.Services.Automations.Actions;
 using SuperAutoIsland.Services.Automations.Categories;
 using SuperAutoIsland.Services.BlocklyRunner;
 using SuperAutoIsland.Services.Config;
+using SuperAutoIsland.Services.Mcp;
 using SuperAutoIsland.Shared;
 using SuperAutoIsland.Shared.Logger;
 using SuperAutoIsland.ViewModel;
@@ -208,6 +209,8 @@ public class Plugin : PluginBase
 
             if (_sentryClient is not null)
             {
+                McpTelemetry.Shutdown();
+
                 _logger.Info("关闭 Sentry...");
                 try
                 {
@@ -254,8 +257,10 @@ public class Plugin : PluginBase
 
             options.AddExceptionFilter(new SentryExceptionFilter());
             options.SetBeforeSend((e, _) => GlobalConstants.Configs.MainConfig?.Data.EnableSentry == true ? e : null);
+            options.SetBeforeSendMetric(m => GlobalConstants.Configs.MainConfig?.Data.EnableSentry == true ? m : null);
 
             _sentryClient = new SentryClient(options);
+            McpTelemetry.Initialize(_sentryClient, options);
 
             Dispatcher.UIThread.UnhandledException += OnDispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
@@ -281,6 +286,7 @@ public class Plugin : PluginBase
             return;
 
         _sentryClient.CaptureException(ex);
+        McpTelemetry.Shutdown();
 
         // 进程即将结束，尽力把事件发出去
         try

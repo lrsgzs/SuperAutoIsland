@@ -62,8 +62,11 @@ public sealed class SaiMcpServer : IDisposable
         Enabled = config?.EnableMcpServer ?? false;
         Port = string.IsNullOrWhiteSpace(config?.McpServerPort) ? "21879" : config!.McpServerPort.Trim();
 
+        Mcp.McpTelemetry.Gauge("mcp.enabled", Enabled ? 1 : 0);
+
         if (!Enabled)
         {
+            Mcp.McpTelemetry.Counter("mcp.server.started", ("result", "disabled"));
             _logger.Info("MCP 服务器未启用（可在设置中开启）");
             PublishStatus();
             return;
@@ -73,11 +76,13 @@ public sealed class SaiMcpServer : IDisposable
         if (host.TryStart())
         {
             _host = host;
+            Mcp.McpTelemetry.Counter("mcp.server.started", ("result", "started"));
             _ = host.ServeAsync();
         }
         else
         {
             host.Dispose();
+            Mcp.McpTelemetry.Counter("mcp.server.started", ("result", "start_failed"));
             _logger.Warn("MCP 服务器未能启动，MCP 端点不可用");
         }
 
@@ -87,6 +92,8 @@ public sealed class SaiMcpServer : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (Enabled) Mcp.McpTelemetry.Gauge("mcp.sessions.active", 0);
+
         _host?.Dispose();
         _host = null;
         _server.Dispose();
