@@ -10,7 +10,7 @@
              Header="SuperAutoIsland 隐私政策"
              HostWidth="520" HostHeight="640"
              HostStartupLocation="CenterOwner">
-    <mdxaml:MarkdownScrollViewer x:Name="MarkdownViewer"
+    <mdxaml:MarkdownScrollViewer x:Name="MarkdownViewer" Margin="8"
                                  Engine="{x:Static helpers:MarkdownConvertHelper.Engine}">
         <mdxaml:MarkdownScrollViewer.Styles>
             <StyleInclude Source="avares://ClassIsland.Core/Themes/RichTextStyles.axaml" />
