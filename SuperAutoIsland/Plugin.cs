@@ -27,6 +27,9 @@ using SuperAutoIsland.ViewModel.SettingPages;
 using SuperAutoIsland.Views;
 using SuperAutoIsland.Views.SettingPages;
 
+using System.Reflection;
+using Avalonia.Threading;
+
 namespace SuperAutoIsland;
 
 /// <summary>
@@ -36,6 +39,7 @@ namespace SuperAutoIsland;
 public class Plugin : PluginBase
 {
     private readonly Logger<Plugin> _logger = new();
+    private SentryClient? _sentryClient;
 
     public Plugin()
     {
@@ -53,8 +57,6 @@ public class Plugin : PluginBase
     {
         // ascii 字符画后续再补
         _logger.Info("欢迎使用 SuperAutoIsland");
-
-        _logger.CancelPending = true;
         _logger.Info("初期化中...");
 
         _logger.Info("加载配置...");
@@ -65,6 +67,13 @@ public class Plugin : PluginBase
         GlobalConstants.Configs.ProjectConfig = new ProjectConfigHandler();
         ProjectsConfigManager.Initialization();
 
+    #if DEBUG
+        _logger.Info("当前为调试构建，遥测将被关闭！");
+    #else
+        InitSentry();
+    #endif
+
+        _logger.CancelPending = true;
         _logger.Info("注册服务...");
 
         services.AddSingleton<ISaiServer, SaiServerBridger>();
@@ -139,6 +148,7 @@ public class Plugin : PluginBase
         services.AddTransient<AutomationViewModel>();
 
         services.AddSingleton<SaiLogsView>();
+        services.AddSingleton<PrivacyView>();
 
         services.AddSettingsPageGroup("sai.settings", FluentIcons.VehicleCarRegular, "SuperAutoIsland");
         services.AddSettingsPage<MainSettingsPage>();
@@ -195,6 +205,91 @@ public class Plugin : PluginBase
             server.Shutdown();
 
             IAppHost.GetService<SaiMcpServer>().Dispose();
+
+            if (_sentryClient is not null)
+            {
+                _logger.Info("关闭 Sentry...");
+                try
+                {
+                    _sentryClient.FlushAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(3));
+                }
+                catch (Exception ex)
+                {
+                    _logger.Error($"刷新 Sentry 事件失败：{ex}");
+                }
+
+                _sentryClient.Dispose();
+                _sentryClient = null;
+            }
         };
+    }
+
+    // ReSharper disable once UnusedMember.Local
+    private void InitSentry()
+    {
+        if (GlobalConstants.Configs.MainConfig?.Data.EnableSentry != true)
+        {
+            _logger.Info("遥测已禁用，将不会初始化 Sentry。");
+            return;
+        }
+
+        _logger.Info("遥测已启用! 感谢您的帮助~");
+        _logger.Info("初始化 Sentry...");
+
+        try
+        {
+            var options = new SentryOptions
+            {
+                Dsn = "https://47d02440aea714408676ad96c727d0f4@o4512552875327488.ingest.us.sentry.io/4512552883912704",
+                Release = $"superautoisland@{GlobalConstants.Version}",
+                Environment = GlobalConstants.Environment,
+                AutoSessionTracking = false,
+                SendClientReports = false,
+                Debug = false,
+                DefaultTags =
+                {
+                    ["classisland"] = Assembly.GetAssembly(typeof(IAppHost))?.GetName().Version?.ToString() ?? "0.0.0.0"
+                }
+            };
+
+            options.AddExceptionFilter(new SentryExceptionFilter());
+            options.SetBeforeSend((e, _) => GlobalConstants.Configs.MainConfig?.Data.EnableSentry == true ? e : null);
+
+            _sentryClient = new SentryClient(options);
+
+            Dispatcher.UIThread.UnhandledException += OnDispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
+
+            _logger.Info("Sentry 就绪");
+        }
+        catch (Exception ex)
+        {
+            _sentryClient = null;
+            _logger.Error($"Sentry 初始化失败：{ex}");
+        }
+    }
+
+    private void OnDispatcherUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        var eventId = _sentryClient?.CaptureException(e.Exception) ?? SentryId.Empty;
+        _logger.Error($"UI 线程未处理异常（Sentry 事件 {eventId}）：{e.Exception.GetType().FullName}: {e.Exception.Message}");
+    }
+
+    private void OnAppDomainUnhandledException(object? sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is not Exception ex || _sentryClient is null)
+            return;
+
+        _sentryClient.CaptureException(ex);
+
+        // 进程即将结束，尽力把事件发出去
+        try
+        {
+            _sentryClient.FlushAsync(TimeSpan.FromSeconds(5)).Wait(TimeSpan.FromSeconds(6));
+        }
+        catch (Exception flushException)
+        {
+            _logger.Error($"刷新 Sentry 事件失败：{flushException}");
+        }
     }
 }

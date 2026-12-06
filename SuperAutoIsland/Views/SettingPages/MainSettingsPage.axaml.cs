@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Helpers.UI;
@@ -48,7 +49,8 @@ public partial class MainSettingsPage : SettingsPageBase
     {
         if (propertyName is not (nameof(MainConfigModel.ServerPort)
             or nameof(MainConfigModel.EnableMcpServer)
-            or nameof(MainConfigModel.McpServerPort)))
+            or nameof(MainConfigModel.McpServerPort)
+            or nameof(MainConfigModel.EnableSentry)))
         {
             return;
         }
@@ -96,6 +98,14 @@ public partial class MainSettingsPage : SettingsPageBase
     }
 
     /// <summary>
+    ///     查看隐私政策点击事件
+    /// </summary>
+    private void ShowPrivacy_OnClick(object? sender, RoutedEventArgs e)
+    {
+        IAppHost.GetService<PrivacyView>().Open();
+    }
+
+    /// <summary>
     ///     查看 MCP 连接说明：端点、客户端配置片段与注意事项。
     /// </summary>
     private async void ShowMcpInstructionButton_OnClick(object? sender, RoutedEventArgs e)
@@ -140,7 +150,7 @@ public partial class MainSettingsPage : SettingsPageBase
         {
             return;
         }
-        
+
         try
         {
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;

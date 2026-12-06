@@ -356,4 +356,9 @@ public partial class DebugSettingsPage : SettingsPageBase
     {
         public override string ToString() => $"{Name}（{Id}）";
     }
+
+    private void ButtonCrash_OnClick(object? sender, RoutedEventArgs e)
+    {
+        throw new Exception("Crash test.");
+    }
 }

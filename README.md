@@ -35,6 +35,10 @@ _因为，我们本就是一个人啊..._
 
 再次感谢各位开发者、用户见证了 SuperAutoIsland 的发展。愿你终能达成你所心向之事。
 
+## 隐私政策
+
+参见 [Privacy.md](./docs/Privacy.md) 或应用内 SuperAutoIsland 主设置 => 遥测 => 查看隐私政策。
+
 ## 许可证
 
 本项目基于 [GPL-3.0](LICENSE) 开源。

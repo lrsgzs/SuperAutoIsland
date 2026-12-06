@@ -21,6 +21,12 @@ public static class GlobalConstants
     public static string Version => Plugin.Current!.Info.Manifest.Version;
     public static string DisplayVersion => $"{Version} (Codename {Codename})";
 
+#if DEBUG
+    public static string Environment => "debug";
+#else
+    public static string Environment => "prod";
+#endif
+
     /// <summary>
     ///     配置集
     /// </summary>

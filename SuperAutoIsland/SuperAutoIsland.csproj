@@ -21,6 +21,7 @@
         </PackageReference>
         <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2"/>
         <PackageReference Include="Jint" Version="5.0.0-preview.2601" />
+        <PackageReference Include="Sentry" Version="7.1.0" />
         <ProjectReference Include="..\SuperAutoIsland.Interface\SuperAutoIsland.Interface.csproj"/>
         <ProjectReference Include="..\SuperAutoIsland.Frontend\SuperAutoIsland.Frontend.esproj"/>
     </ItemGroup>
@@ -29,6 +30,7 @@
         <AvaloniaResource Include="Assets/icon.png"/>
         <AvaloniaResource Include="Assets/sandrone.png"/>
         <AvaloniaResource Include="Assets/Highlighting/JavaScript-Dark.xshd"/>
+        <AvaloniaResource Include="Assets/Privacy.md"/>
     </ItemGroup>
 
     <ItemGroup>

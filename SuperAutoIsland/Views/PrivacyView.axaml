@@ -1,0 +1,19 @@
+<ci:ViewBase x:Class="SuperAutoIsland.Views.PrivacyView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ci="http://classisland.tech/schemas/xaml/core"
+             xmlns:mdxaml="https://github.com/whistyun/Markdown.Avalonia"
+             xmlns:helpers="clr-namespace:ClassIsland.Core.Helpers;assembly=ClassIsland.Core"
+             mc:Ignorable="d"
+             Header="SuperAutoIsland 隐私政策"
+             HostWidth="520" HostHeight="640"
+             HostStartupLocation="CenterOwner">
+    <mdxaml:MarkdownScrollViewer x:Name="MarkdownViewer"
+                                 Engine="{x:Static helpers:MarkdownConvertHelper.Engine}">
+        <mdxaml:MarkdownScrollViewer.Styles>
+            <StyleInclude Source="avares://ClassIsland.Core/Themes/RichTextStyles.axaml" />
+        </mdxaml:MarkdownScrollViewer.Styles>
+    </mdxaml:MarkdownScrollViewer>
+</ci:ViewBase>

@@ -36,6 +36,13 @@ public partial class MainConfigModel : RestartAwareObservableObject
     private string _serverPort = "21870";
     
     /// <summary>
+    ///     是否启用遥测
+    /// </summary>
+    [ObservableProperty]
+    [property: RestartRequired]
+    private bool _enableSentry = true;
+    
+    /// <summary>
     ///     是否启用 MCP
     /// </summary>
     [ObservableProperty]

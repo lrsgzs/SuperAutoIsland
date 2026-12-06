@@ -93,6 +93,14 @@
                          PlaceholderText="等待执行"
                          FontFamily="Maple Mono NF CN, Maple Mono, JetBrains Mono, Cascadia Code, Consolas, Menlo, Monospace" />
             </fa:FASettingsExpander>
+            
+            <fa:FASettingsExpander Header="危险操作" Description="没事别按。"
+                                   IconSource="{ci:FluentIconSource Icon=WarningRegular}">
+                <fa:FASettingsExpanderItem Content="崩溃测试"
+                                           IsClickEnabled="True"
+                                           Click="ButtonCrash_OnClick" />
+                
+            </fa:FASettingsExpander>
         </StackPanel>
     </ScrollViewer>
 </ci:SettingsPageBase>

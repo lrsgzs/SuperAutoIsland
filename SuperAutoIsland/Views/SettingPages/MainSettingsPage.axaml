@@ -57,6 +57,20 @@
                     </fa:FASettingsExpander.Footer>
                 </fa:FASettingsExpander>
 
+                <fa:FASettingsExpander Header="遥测"
+                                       Description="控制是否启用 Sentry 遥测。本插件通过 SentrySDK 来收集应用中的使用情况与错误信息，以改进本插件。您的信息会匿名上传，不会包含您的个人信息。您可以自行启用或禁用此功能，重启生效。"
+                                       IconSource="{ci:FluentIconSource Icon=CloudCubeRegular}"
+                                       IsExpanded="{Binding Settings.EnableSentry, Mode=TwoWay}">
+                    <fa:FASettingsExpander.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.EnableSentry}" />
+                    </fa:FASettingsExpander.Footer>
+                    
+                    <fa:FASettingsExpanderItem Content="查看隐私政策"
+                                               IsClickEnabled="True"
+                                               ActionIconSource="{ci:FluentIconSource Icon=OpenRegular}"
+                                               Click="ShowPrivacy_OnClick" />
+                </fa:FASettingsExpander>
+
                 <Separator Margin="0 12 0 4" />
                 <ci:IconText Icon="DeveloperBoardRegular" Text="实验性功能" Margin="0 0 0 4" />
                 
